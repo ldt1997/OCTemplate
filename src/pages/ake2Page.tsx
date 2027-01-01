@@ -15,7 +15,7 @@ import { createWebApplicationJsonLd, seoPages } from "@/data/siteMetadata";
 
 export function Ake2Page() {
   const {
-    form, resources, resourcesReady, resourceError, setResourceError, fontError, fontsReady,
+    form, resources, resourcesReady, resourceError, drawError, setDrawError, fontError, fontsReady,
     canExport, isExporting, exportError, handleExport, onImagePositionChange, toolbarProps, backgroundCropDialogProps,
   } = useAke2Editor();
 
@@ -41,16 +41,17 @@ export function Ake2Page() {
               <>
                 {resourceError || fontError ? (
                   <p role="alert" className="p-6 text-sm text-destructive">{resourceError || fontError}</p>
-                ) : resources && resourcesReady && fontsReady ? (
+                ) : resources && fontsReady ? (
                   <Ake2Canvas
-                    displayWidth={displayWidth} form={form} resources={resources}
-                    onError={setResourceError} onImagePositionChange={onImagePositionChange}
+                    displayWidth={displayWidth} form={form} resources={resources} resourcesReady={resourcesReady}
+                    onDrawResult={setDrawError} onImagePositionChange={onImagePositionChange}
                   />
                 ) : (
                   <div role="status" className="flex aspect-[4/3] items-center justify-center text-sm text-muted-foreground">
                     {fontsReady ? "正在加载海报图片…" : "正在加载模板字体…"}
                   </div>
                 )}
+                {drawError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{drawError}</p>}
                 {exportError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{exportError}</p>}
               </>
             )}

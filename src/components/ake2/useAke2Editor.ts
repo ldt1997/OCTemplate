@@ -14,6 +14,7 @@ export function useAke2Editor() {
   const [form, setForm] = useState<Ake2FormState>(initialAke2FormState);
   const [resources, setResources] = useState<Ake2Resources | null>(null);
   const [resourceError, setResourceError] = useState<string | null>(null);
+  const [drawError, setDrawError] = useState<string | null>(null);
   const [fontError, setFontError] = useState<string | null>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -68,7 +69,7 @@ export function useAke2Editor() {
   }, [selectionKey]);
 
   const resourcesReady = resources?.selectionKey === selectionKey;
-  const canExport = resourcesReady && fontsReady && !resourceError && !isUploading && !backgroundDraft && !isExporting;
+  const canExport = resourcesReady && fontsReady && !resourceError && !drawError && !isUploading && !backgroundDraft && !isExporting;
 
   const handleExport = async () => {
     if (!canExport || !resources || exportLock.current) return;
@@ -134,7 +135,7 @@ export function useAke2Editor() {
   };
 
   return {
-    form, resources, resourcesReady, resourceError, setResourceError, fontError, fontsReady,
+    form, resources, resourcesReady, resourceError, drawError, setDrawError, fontError, fontsReady,
     canExport, isExporting, exportError, handleExport, onImagePositionChange,
     backgroundCropDialogProps: {
       image: backgroundDraft,

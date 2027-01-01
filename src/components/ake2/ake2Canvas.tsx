@@ -8,11 +8,14 @@ type Ake2CanvasProps = {
   displayWidth: number;
   form: Ake2FormState;
   resources: Ake2Resources;
-  onError: (message: string) => void;
+  /** False while `resources` still belong to an earlier selection. The last frame stays on screen. */
+  resourcesReady: boolean;
+  /** Called after every draw, with null on success so that an earlier error clears. */
+  onDrawResult: (error: string | null) => void;
   onImagePositionChange: (position: Ake2Point) => void;
 };
 
-export function Ake2Canvas({ displayWidth, form, resources, onError, onImagePositionChange }: Ake2CanvasProps) {
+export function Ake2Canvas({ displayWidth, form, resources, resourcesReady, onDrawResult, onImagePositionChange }: Ake2CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ pointerId: number; start: Ake2Point; origin: Ake2Point } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -23,20 +26,22 @@ export function Ake2Canvas({ displayWidth, form, resources, onError, onImagePosi
   const pixelHeight = Math.round(pixelWidth * ake2TemplateSpec.canvasHeight / ake2TemplateSpec.canvasWidth);
 
   useEffect(() => {
+    if (!resourcesReady) return;
     const request = requestAnimationFrame(() => {
       const context = canvasRef.current?.getContext("2d");
       if (!context) {
-        onError("当前浏览器无法创建画布，请更换浏览器重试。");
+        onDrawResult("当前浏览器无法创建画布，请更换浏览器重试。");
         return;
       }
       try {
         drawAke2Frame(context, form, resources);
+        onDrawResult(null);
       } catch {
-        onError("预览绘制失败，请刷新页面重试。");
+        onDrawResult("预览绘制失败，请修改内容或刷新页面重试。");
       }
     });
     return () => cancelAnimationFrame(request);
-  }, [form, resources, pixelWidth, pixelHeight, onError]);
+  }, [form, resources, resourcesReady, pixelWidth, pixelHeight, onDrawResult]);
 
   useEffect(() => {
     dragRef.current = null;
@@ -72,6 +77,7 @@ export function Ake2Canvas({ displayWidth, form, resources, onError, onImagePosi
         cursor: form.image ? (dragging ? "grabbing" : "grab") : "default",
       }}
       role="img"
+      aria-busy={!resourcesReady}
       aria-label="明日方舟精二海报预览"
       aria-description={form.image ? "拖动立绘调整位置，使用缩放滑块调整大小。聚焦后可用方向键微调，Shift 加方向键快速移动。" : undefined}
       tabIndex={form.image ? 0 : undefined}
