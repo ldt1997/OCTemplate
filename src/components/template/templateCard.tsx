@@ -20,6 +20,8 @@ export function TemplateCard({ template }: TemplateCardProps) {
       <img
         src={template.previewImage}
         alt={template.name}
+        loading="lazy"
+        decoding="async"
         className="relative z-20 aspect-video w-full object-cover"
       />
       <CardHeader>
