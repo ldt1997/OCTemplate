@@ -25,6 +25,7 @@ export function useBrEditor() {
   const [imageError, setImageError] = useState<string | null>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isImageCropOpen, setIsImageCropOpen] = useState(false);
 
   useEffect(() => {
@@ -38,6 +39,9 @@ export function useBrEditor() {
       })
       .catch((error) => {
         console.error("BR 字体加载失败", error);
+        if (active) {
+          setErrorMessage("模板字体加载失败，请刷新页面重试。");
+        }
       });
 
     return () => {
@@ -119,6 +123,7 @@ export function useBrEditor() {
   const handleExport = async () => {
     try {
       setIsExporting(true);
+      setErrorMessage(null);
       const imageBlob = await exportBrImage(form);
       const downloadUrl = URL.createObjectURL(imageBlob);
       const link = document.createElement("a");
@@ -131,6 +136,7 @@ export function useBrEditor() {
       }, 0);
     } catch (error) {
       console.error("BR 导出失败", error);
+      setErrorMessage("导出失败，请检查上传的图片后重试。");
     } finally {
       setIsExporting(false);
     }
@@ -141,6 +147,7 @@ export function useBrEditor() {
     fontsReady,
     imageError,
     isExporting,
+    errorMessage,
     canExport: fontsReady,
     handleExport,
     cropDialogProps: {

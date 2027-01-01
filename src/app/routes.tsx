@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ErrorBoundary } from "@/components/shared/errorBoundary";
 import { HomePage } from "@/pages/homePage";
 
 const Ake2Page = lazy(async () => {
@@ -43,19 +44,21 @@ function RouteFallback() {
 export function AppRoutes() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/akrecruit" element={<AkRecruitPage />} />
-          <Route path="/ake2" element={<Ake2Page />} />
-          <Route path="/luoxiaohei" element={<LuoxiaoheiPage />} />
-          <Route path="/notmecore" element={<NotmecorePage />} />
-          <Route path="/br" element={<BrPage />} />
-          <Route path="/fancam" element={<FancamPage />} />
-          <Route path="*" element={<Navigate replace to="/" />} />
-        </Routes>
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/akrecruit" element={<AkRecruitPage />} />
+            <Route path="/ake2" element={<Ake2Page />} />
+            <Route path="/luoxiaohei" element={<LuoxiaoheiPage />} />
+            <Route path="/notmecore" element={<NotmecorePage />} />
+            <Route path="/br" element={<BrPage />} />
+            <Route path="/fancam" element={<FancamPage />} />
+            <Route path="*" element={<Navigate replace to="/" />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

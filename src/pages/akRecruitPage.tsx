@@ -17,6 +17,7 @@ export function AkRecruitPage() {
     imageSize,
     fontsReady,
     isExporting,
+    errorMessage,
     handleExport,
     handleImageTransformCommit,
     toolbarProps,
@@ -55,7 +56,16 @@ export function AkRecruitPage() {
             )}
           </AkRecruitCanvas>
 
-          <div className="absolute inset-x-0 bottom-0 z-20 lg:hidden">
+          {errorMessage && (
+            <p
+              role="alert"
+              className="absolute inset-x-0 top-0 z-20 bg-background/95 px-4 py-3 text-sm text-destructive"
+            >
+              {errorMessage}
+            </p>
+          )}
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 lg:hidden">
             <Drawer>
               <DrawerTrigger asChild>
                 <div className="pointer-events-none flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom,0px)+32px)]">
