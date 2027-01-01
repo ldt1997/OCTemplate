@@ -7,6 +7,7 @@ import {
 } from "@/components/luoxiaohei/luoxiaoheiConfig";
 import type { ColorPair } from "@/lib/colorRecommendation";
 import { cn } from "@/lib/utils";
+import { ColorInput } from "@/components/shared/colorInput";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -169,46 +170,24 @@ export function LuoxiaoheiToolbar({
             <Field>
               <FieldLabel htmlFor="luoxiaohei-bg-1">背景色 1</FieldLabel>
               <FieldContent>
-                <div className="flex items-center gap-3">
-                  <Input
-                    id="luoxiaohei-bg-1"
-                    type="color"
-                    value={form.bgColor1}
-                    className="h-10 w-16 rounded-none p-1"
-                    onChange={(event) =>
-                      onColorChange("bgColor1", event.target.value)
-                    }
-                  />
-                  <Input
-                    value={form.bgColor1}
-                    onChange={(event) =>
-                      onColorChange("bgColor1", event.target.value)
-                    }
-                  />
-                </div>
+                <ColorInput
+                  id="luoxiaohei-bg-1"
+                  label="背景色 1"
+                  value={form.bgColor1}
+                  onChange={(value) => onColorChange("bgColor1", value)}
+                />
               </FieldContent>
             </Field>
 
             <Field>
               <FieldLabel htmlFor="luoxiaohei-bg-2">背景色 2</FieldLabel>
               <FieldContent>
-                <div className="flex items-center gap-3">
-                  <Input
-                    id="luoxiaohei-bg-2"
-                    type="color"
-                    value={form.bgColor2}
-                    className="h-10 w-16 rounded-none p-1"
-                    onChange={(event) =>
-                      onColorChange("bgColor2", event.target.value)
-                    }
-                  />
-                  <Input
-                    value={form.bgColor2}
-                    onChange={(event) =>
-                      onColorChange("bgColor2", event.target.value)
-                    }
-                  />
-                </div>
+                <ColorInput
+                  id="luoxiaohei-bg-2"
+                  label="背景色 2"
+                  value={form.bgColor2}
+                  onChange={(value) => onColorChange("bgColor2", value)}
+                />
               </FieldContent>
             </Field>
 

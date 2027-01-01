@@ -16,6 +16,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
+import { ColorInput } from "@/components/shared/colorInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -121,6 +122,7 @@ export function NotmecoreToolbar({
               <FieldContent>
                 <div className="flex items-center gap-3">
                   <Input
+                    key={form.backgroundImageUrl ?? "empty-background"}
                     id="notmecore-background-image"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -151,23 +153,12 @@ export function NotmecoreToolbar({
             <Field>
               <FieldLabel htmlFor="notmecore-background">背景颜色</FieldLabel>
               <FieldContent>
-                <div className="flex items-center gap-3">
-                  <Input
-                    id="notmecore-background"
-                    type="color"
-                    value={form.backgroundColor}
-                    className="h-10 w-16 rounded-none p-1"
-                    onChange={(event) =>
-                      onBackgroundColorChange(event.target.value)
-                    }
-                  />
-                  <Input
-                    value={form.backgroundColor}
-                    onChange={(event) =>
-                      onBackgroundColorChange(event.target.value)
-                    }
-                  />
-                </div>
+                <ColorInput
+                  id="notmecore-background"
+                  label="背景颜色"
+                  value={form.backgroundColor}
+                  onChange={onBackgroundColorChange}
+                />
               </FieldContent>
             </Field>
           </FieldGroup>

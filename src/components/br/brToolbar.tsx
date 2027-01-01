@@ -5,6 +5,7 @@ import type {
   BrGrainLevel,
 } from "@/components/br/brConfig";
 import { brTemplateSpec } from "@/components/br/brConfig";
+import { ColorInput } from "@/components/shared/colorInput";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -109,23 +110,12 @@ export function BrToolbar({
           <Field>
             <FieldLabel htmlFor="br-background-color">背景色</FieldLabel>
             <FieldContent>
-              <div className="flex items-center gap-3">
-                <Input
-                  id="br-background-color"
-                  type="color"
-                  value={form.backgroundColor}
-                  className="h-10 w-16 rounded-none p-1"
-                  onChange={(event) =>
-                    onBackgroundColorChange(event.target.value)
-                  }
-                />
-                <Input
-                  value={form.backgroundColor}
-                  onChange={(event) =>
-                    onBackgroundColorChange(event.target.value)
-                  }
-                />
-              </div>
+              <ColorInput
+                id="br-background-color"
+                label="背景色"
+                value={form.backgroundColor}
+                onChange={onBackgroundColorChange}
+              />
             </FieldContent>
           </Field>
 
