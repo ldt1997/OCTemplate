@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-OCTemplate 是纯前端的图片模板生成网站（React 19 + Vite + TypeScript + Tailwind 3 + shadcn/ui），线上地址 https://octemplate.top 。用户选模板、上传图片、调参数、实时预览，最后导出 PNG。没有后端，图片全部在浏览器内处理。界面文案、代码注释和文档都使用中文。
+OCTemplate 是纯前端的图片模板生成网站（React 19 + Vite + TypeScript + Tailwind 3 + shadcn/ui），线上地址 https://octemplate.top 。用户选模板、上传图片、调参数、实时预览，最后导出 PNG。没有后端，图片全部在浏览器内处理。界面文案和文档使用中文；新写或修改的代码注释、commit 信息使用英文，已有的中文注释不必专门翻译。
 
 ## 命令
 
@@ -16,15 +16,16 @@ npm run fonts:convert    # 把 src/assets 下的 .otf 转为 .woff2（完整字�
 
 - 项目没有测试和 lint。`tsconfig.app.json` 开启了 `noUnusedLocals` / `noUnusedParameters`，未使用的变量会让构建失败。
 - `fonts:convert` 依赖 `pyftsubset`（`pip install fonttools brotli zopfli`），只处理 `.otf`，也可传入单个文件或目录。
-- `tsc -b` 会在根目录生成被 git 忽略的 `tailwind.config.js` 和 `vite.config.js`，而 Tailwind 和 Vite 都优先读取 `.js`。修改对应的 `.ts` 后要先跑一次 `npm run build`，否则 dev server 仍用旧配置。不要直接改这些 `.js`。
+- 根目录如果还有旧的 `tailwind.config.js` 或 `vite.config.js`（早期 `tsc -b` 的产物，已被 git 忽略），要删掉，否则它们会优先于 `.ts` 生效。
 
 ## 架构
 
-每个模板是一个自包含模块，模板之间没有任何互相引用：
+每个模板是一个自包含模块，模板之间不互相引用：
 
 - `src/pages/<t>Page.tsx`：只做编排（Header 导出按钮、桌面侧栏、移动端 Drawer、SEO），并引入该模板的字体 CSS。
 - `src/components/<t>/`：模板的全部逻辑。
 - `src/assets/<t>/`：模板图片。字体统一放在 `src/assets/fonts/<family>/`，供多个模板共用。
+- `src/components/shared/`：跨模板共用的组件，如 `ColorInput`（手输颜色时只提交完整的六位色值）和 `ErrorBoundary`。
 - `src/styles/<t>-fonts.css`：`@font-face` 声明。字体族名带模板前缀（如 `Ake2 Geom`），避免和其他模板冲突。
 
 模块内的数据流（以 `ake2` 为例）：
@@ -44,7 +45,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 | 模板 | 预览方式 | 导出尺寸 | 说明 |
 | --- | --- | --- | --- |
 | `ake2` | canvas | 3000×2250 | **新模板以它为参考** |
-| `fancam` | canvas | 1920×1080 | renderer 是异步的，绘制时才取图 |
+| `fancam` | canvas | 1920×1080 | 有 3 种样式，各用不同的前景图和字体 |
 | `br` | canvas | 1584×2448 | spec 为 792×1224，导出时放大 2 倍 |
 | `notmecore` | canvas | 跟随上传图片 | 预览最长边限制 1800；像素滤镜有移动端 fallback |
 | `akRecruit`、`luoxiaohei` | **DOM** | 1920×1080、1080×1920 | 旧实现，不要参考 |
@@ -53,7 +54,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 
 ### ake2 中值得沿用的做法
 
-- **先加载，再同步绘制**：`loadAke2Resources(form)` 一次取齐图片，renderer 不做异步操作。只有会换图的字段变化才重新加载，文字、颜色和位置变化只重绘。`selectionKey` 用来判断已加载的资源是否对应当前表单，不匹配时禁止导出。
+- **先加载，再同步绘制**（所有 canvas 模板都要遵守，在绘制中途 `await` 会让新旧画面叠加）：`loadAke2Resources(form)` 一次取齐图片，renderer 不做异步操作。只有会换图的字段变化才重新加载，文字、颜色和位置变化只重绘。`selectionKey` 用来判断已加载的资源是否对应当前表单，不匹配时禁止导出。
 - **上传竞态**：每类上传有自己的版本号 ref，旧任务完成后发现版本过期就释放 URL 并退出。
 - **Object URL**：统一登记在 `ownedUrls`，替换、移除、取消裁剪和卸载时通过 `disposeAke2ObjectUrl` 释放，同时清掉图片缓存。
 - **字体**：单例 Promise 加载，并检查 `document.fonts.load()` 返回的结果非空；字体名写错时它不会抛错。字体就绪前不预览、不导出。
@@ -96,7 +97,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 ## Git
 
 - 不使用 `dev` 分支。每个新模板从最新的 `origin/master` 新开 worktree 和分支，并在其中先执行 `npm ci`。
-- 在分支上分步提交，信息沿用 `feat(ake2): ...`、`fix(br): ...` 的格式。
+- 在分支上分步提交，信息用英文，沿用 `feat(ake2): ...`、`fix(br): ...` 的格式。
 - **不要自动推送或创建 PR**，先等用户确认。
 
 ## 部署

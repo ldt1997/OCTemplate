@@ -33,6 +33,7 @@ export function useFancamEditor() {
   const [backgroundError, setBackgroundError] = useState<string | null>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isBackgroundCropOpen, setIsBackgroundCropOpen] = useState(false);
   const objectUrlsRef = useRef<{
     characterUrl: string | null;
@@ -53,6 +54,9 @@ export function useFancamEditor() {
       })
       .catch((error) => {
         console.error("Fancam 字体加载失败", error);
+        if (active) {
+          setErrorMessage("模板字体加载失败，请刷新页面重试。");
+        }
       });
 
     return () => {
@@ -207,6 +211,7 @@ export function useFancamEditor() {
   const handleExport = async () => {
     try {
       setIsExporting(true);
+      setErrorMessage(null);
       const imageBlob = await exportFancamImage(form);
       const downloadUrl = URL.createObjectURL(imageBlob);
       const link = document.createElement("a");
@@ -219,6 +224,7 @@ export function useFancamEditor() {
       }, 0);
     } catch (error) {
       console.error("Fancam 导出失败", error);
+      setErrorMessage("导出失败，请检查上传的图片后重试。");
     } finally {
       setIsExporting(false);
     }
@@ -228,6 +234,7 @@ export function useFancamEditor() {
     form,
     fontsReady,
     isExporting,
+    errorMessage,
     canExport: fontsReady,
     handleExport,
     backgroundCropDialogProps: {

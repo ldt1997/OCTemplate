@@ -3,6 +3,7 @@ import type { BrFormState } from "@/components/br/brConfig";
 import { brTemplateSpec } from "@/components/br/brConfig";
 import type { BrDisplaySize } from "@/components/br/brLayout";
 import { drawBrFrame } from "@/components/br/brRenderer";
+import { loadBrFrameImages } from "@/components/br/brResources";
 
 type BrCanvasProps = {
   form: BrFormState;
@@ -12,8 +13,6 @@ type BrCanvasProps = {
 
 export function BrCanvas({ form, fontsReady, displaySize }: BrCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const drawRequestRef = useRef<number | null>(null);
-  const drawTokenRef = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -27,29 +26,30 @@ export function BrCanvas({ form, fontsReady, displaySize }: BrCanvasProps) {
     }
 
     let cancelled = false;
-    const drawToken = drawTokenRef.current + 1;
-    drawTokenRef.current = drawToken;
+    let drawRequest: number | null = null;
 
-    if (drawRequestRef.current !== null) {
-      cancelAnimationFrame(drawRequestRef.current);
-    }
+    void loadBrFrameImages(form)
+      .then((images) => {
+        // The form has changed, so drop this frame and let the newer effect draw.
+        if (cancelled) {
+          return;
+        }
 
-    drawRequestRef.current = requestAnimationFrame(() => {
-      drawRequestRef.current = null;
-
-      void drawBrFrame(context, form).catch((error) => {
-        if (!cancelled && drawTokenRef.current === drawToken) {
+        drawRequest = requestAnimationFrame(() => {
+          drawBrFrame(context, form, images);
+        });
+      })
+      .catch((error) => {
+        if (!cancelled) {
           console.error("BR 预览绘制失败", error);
         }
       });
-    });
 
     return () => {
       cancelled = true;
 
-      if (drawRequestRef.current !== null) {
-        cancelAnimationFrame(drawRequestRef.current);
-        drawRequestRef.current = null;
+      if (drawRequest !== null) {
+        cancelAnimationFrame(drawRequest);
       }
     };
   }, [form, fontsReady]);

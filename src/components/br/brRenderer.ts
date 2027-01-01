@@ -5,11 +5,7 @@ import {
   getCoverImageRect,
   getVerticalNameCharacters,
 } from "@/components/br/brLayout";
-import {
-  loadBrBackgroundImage,
-  loadBrImage,
-  loadBrSkullImage,
-} from "@/components/br/brResources";
+import type { BrFrameImages } from "@/components/br/brResources";
 
 let brNoiseCanvas: HTMLCanvasElement | null = null;
 
@@ -207,14 +203,14 @@ function drawPhoto(context: CanvasRenderingContext2D, form: BrFormState) {
   context.restore();
 }
 
-async function drawUploadedPhoto(
+function drawUploadedPhoto(
   context: CanvasRenderingContext2D,
   form: BrFormState,
+  image: HTMLImageElement | null,
 ) {
   const photo = brTemplateSpec.layers.photo;
 
-  if (form.imageUrl) {
-    const image = await loadBrImage(form.imageUrl);
+  if (image) {
     if (form.imageCrop) {
       context.drawImage(
         image,
@@ -446,15 +442,11 @@ function drawProfiles(context: CanvasRenderingContext2D, form: BrFormState) {
   drawProfileText(context, layout.novelLines);
 }
 
-export async function drawBrFrame(
+export function drawBrFrame(
   context: CanvasRenderingContext2D,
   form: BrFormState,
+  images: BrFrameImages,
 ) {
-  const [backgroundImage, skullImage] = await Promise.all([
-    loadBrBackgroundImage(),
-    loadBrSkullImage(),
-  ]);
-
   context.clearRect(
     0,
     0,
@@ -462,7 +454,7 @@ export async function drawBrFrame(
     brTemplateSpec.canvasHeight,
   );
   context.drawImage(
-    backgroundImage,
+    images.background,
     0,
     0,
     brTemplateSpec.canvasWidth,
@@ -471,8 +463,8 @@ export async function drawBrFrame(
 
   drawNumber(context, form.number);
   drawPhoto(context, form);
-  await drawUploadedPhoto(context, form);
-  drawStatsGrid(context, form, skullImage);
+  drawUploadedPhoto(context, form, images.photo);
+  drawStatsGrid(context, form, images.skull);
   drawJapaneseName(context, form.name);
   drawEnglishName(context, form.englishName);
   drawProfiles(context, form);

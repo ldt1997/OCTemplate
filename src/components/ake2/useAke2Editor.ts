@@ -110,7 +110,7 @@ export function useAke2Editor() {
       return;
     }
     if (file.size > ake2TemplateSpec.image.maxBytes) {
-      setImageError("图片大小不能超过 10 MB。");
+      setImageError(`图片大小不能超过 ${ake2TemplateSpec.image.maxBytes / 1024 / 1024} MB。`);
       return;
     }
 
@@ -134,7 +134,7 @@ export function useAke2Editor() {
       if (previousUrl) releaseUrl(previousUrl);
     } catch {
       releaseUrl(url);
-      if (version === uploadVersion.current) setImageError("无法读取这张图片，请选择有效的 PNG 或 JPEG 文件。");
+      if (version === uploadVersion.current) setImageError("无法读取这张图片，请选择有效的 PNG、JPEG 或 WebP 文件。");
     } finally {
       if (version === uploadVersion.current) setIsImageLoading(false);
     }
@@ -172,7 +172,7 @@ export function useAke2Editor() {
       if (previousUrl) releaseUrl(previousUrl);
     } catch {
       releaseUrl(url);
-      if (version === logoUploadVersion.current) setLogoError("无法读取 LOGO，请选择有效的 PNG 或 JPEG 文件。");
+      if (version === logoUploadVersion.current) setLogoError("无法读取 LOGO，请选择有效的 PNG、JPEG 或 WebP 文件。");
     } finally {
       if (version === logoUploadVersion.current) setIsLogoLoading(false);
     }
@@ -198,7 +198,7 @@ export function useAke2Editor() {
       return;
     }
     if (file.size > spec.maxBytes) {
-      setBackgroundError("背景图片大小不能超过 15 MB。");
+      setBackgroundError(`背景图片大小不能超过 ${spec.maxBytes / 1024 / 1024} MB。`);
       return;
     }
     const url = URL.createObjectURL(file);

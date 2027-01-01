@@ -5,11 +5,7 @@ import {
   getCoverImageRect,
   type FancamRect,
 } from "@/components/fancam/fancamLayout";
-import {
-  loadFancamEffectImage,
-  loadFancamImage,
-  loadFancamTemplateImage,
-} from "@/components/fancam/fancamResources";
+import type { FancamFrameImages } from "@/components/fancam/fancamResources";
 
 function drawCoverImage(
   context: CanvasRenderingContext2D,
@@ -243,20 +239,20 @@ function drawMcdText(context: CanvasRenderingContext2D, form: FancamFormState) {
   drawTextWithStyle(context, form.memberName, textLayer.memberName, style);
 }
 
-export async function drawFancamFrame(
+export function drawFancamFrame(
   context: CanvasRenderingContext2D,
   form: FancamFormState,
+  images: FancamFrameImages,
 ) {
   const fullLayer = fancamTemplateSpec.layers.full;
   context.clearRect(0, 0, fullLayer.width, fullLayer.height);
   context.fillStyle = form.backgroundColor;
   context.fillRect(fullLayer.x, fullLayer.y, fullLayer.width, fullLayer.height);
 
-  if (form.backgroundUrl) {
-    const backgroundImage = await loadFancamImage(form.backgroundUrl);
+  if (images.background) {
     if (form.backgroundCrop) {
       context.drawImage(
-        backgroundImage,
+        images.background,
         form.backgroundCrop.x,
         form.backgroundCrop.y,
         form.backgroundCrop.width,
@@ -267,22 +263,19 @@ export async function drawFancamFrame(
         fullLayer.height,
       );
     } else {
-      drawCoverImage(context, backgroundImage, fullLayer);
+      drawCoverImage(context, images.background, fullLayer);
     }
   }
 
-  const effectImageRequest = loadFancamEffectImage(form.effect);
-  if (effectImageRequest) {
-    drawFullImage(context, await effectImageRequest);
+  if (images.effect) {
+    drawFullImage(context, images.effect);
   }
 
-  if (form.characterUrl) {
-    const characterImage = await loadFancamImage(form.characterUrl);
-    drawCharacter(context, characterImage, form);
+  if (images.character) {
+    drawCharacter(context, images.character, form);
   }
 
-  const templateImage = await loadFancamTemplateImage(form.template);
-  drawFullImage(context, templateImage);
+  drawFullImage(context, images.template);
 
   if (form.template === "mbc") {
     drawMbcText(context, form);

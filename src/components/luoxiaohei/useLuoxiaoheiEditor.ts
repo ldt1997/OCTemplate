@@ -32,6 +32,7 @@ export function useLuoxiaoheiEditor() {
     useState<ColorPair[]>(fallbackPresetPairs);
   const [fontsReady, setFontsReady] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isExtractingColors, setIsExtractingColors] = useState(false);
 
   useEffect(() => {
@@ -45,6 +46,9 @@ export function useLuoxiaoheiEditor() {
       })
       .catch((error) => {
         console.error("字体加载失败", error);
+        if (active) {
+          setErrorMessage("模板字体加载失败，请刷新页面重试。");
+        }
       });
 
     return () => {
@@ -85,6 +89,8 @@ export function useLuoxiaoheiEditor() {
       .catch((error) => {
         if (!cancelled) {
           console.error("图片尺寸读取失败", error);
+          setImageError("图片读取失败，请重新上传。");
+          setImageSize(null);
         }
       });
 
@@ -207,6 +213,7 @@ export function useLuoxiaoheiEditor() {
   const handleExport = async () => {
     try {
       setIsExporting(true);
+      setErrorMessage(null);
       const imageBlob = await exportLuoxiaoheiImage(form);
       const downloadUrl = URL.createObjectURL(imageBlob);
       const link = document.createElement("a");
@@ -218,6 +225,7 @@ export function useLuoxiaoheiEditor() {
       }, 0);
     } catch (error) {
       console.error("导出失败", error);
+      setErrorMessage("导出失败，请检查上传的图片后重试。");
     } finally {
       setIsExporting(false);
     }
@@ -240,6 +248,7 @@ export function useLuoxiaoheiEditor() {
     presetPairs,
     fontsReady,
     isExporting,
+    errorMessage,
     isExtractingColors,
     updateForm,
     handleFileChange,

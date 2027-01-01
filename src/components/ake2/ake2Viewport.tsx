@@ -18,7 +18,8 @@ export function Ake2Viewport({ children }: {
 
   return (
     <div className="h-full overflow-y-auto bg-muted/40 pb-28 lg:flex lg:justify-center lg:pb-0">
-      <div ref={viewportRef} className="w-full lg:aspect-[4/3] lg:h-full lg:w-auto lg:shrink-0">
+      {/* Fit both width and height on desktop so narrow windows never crop the canvas; 4rem is the header height. */}
+      <div ref={viewportRef} className="w-full lg:w-[min(100%,calc((100dvh-4rem)*4/3))] lg:shrink-0">
         {displayWidth > 0 && children(displayWidth)}
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
   type FancamFormState,
   type FancamTemplate,
 } from "@/components/fancam/fancamConfig";
+import { ColorInput } from "@/components/shared/colorInput";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -134,23 +135,12 @@ export function FancamToolbar({
           <Field>
             <FieldLabel htmlFor="fancam-background-color">背景颜色</FieldLabel>
             <FieldContent>
-              <div className="flex items-center gap-3">
-                <Input
-                  id="fancam-background-color"
-                  type="color"
-                  value={form.backgroundColor}
-                  className="h-10 w-16 rounded-none p-1"
-                  onChange={(event) =>
-                    onBackgroundColorChange(event.target.value)
-                  }
-                />
-                <Input
-                  value={form.backgroundColor}
-                  onChange={(event) =>
-                    onBackgroundColorChange(event.target.value)
-                  }
-                />
-              </div>
+              <ColorInput
+                id="fancam-background-color"
+                label="背景颜色"
+                value={form.backgroundColor}
+                onChange={onBackgroundColorChange}
+              />
             </FieldContent>
           </Field>
 

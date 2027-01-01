@@ -92,7 +92,7 @@ export function Ake2Toolbar({
                 }}
               />
               <FieldDescription id={id("image-help")}>
-                支持 PNG、JPEG，最大 15 MB
+                支持 PNG、JPEG、WebP，最大 {ake2TemplateSpec.image.maxBytes / 1024 / 1024} MB
               </FieldDescription>
               {isImageLoading && (
                 <p role="status" className="text-sm text-muted-foreground">
@@ -175,7 +175,7 @@ export function Ake2Toolbar({
                   <Button type="button" variant="outline" onClick={onBackgroundRemove}>移除图片</Button>
                 </div>
               )}
-              <FieldDescription id={id("background-help")}>支持 PNG、JPEG、WebP，最大 15 MB，裁剪比例为 4:3。</FieldDescription>
+              <FieldDescription id={id("background-help")}>支持 PNG、JPEG、WebP，最大 {ake2TemplateSpec.backgroundUpload.maxBytes / 1024 / 1024} MB，裁剪比例为 4:3。</FieldDescription>
               {form.backgroundImage && <FieldDescription className="break-all">当前背景：{form.backgroundImage.name}</FieldDescription>}
               {isBackgroundLoading && <p role="status" className="text-sm text-muted-foreground">正在读取背景图片…</p>}
               {backgroundError && <p role="alert" className="text-sm text-destructive">{backgroundError}</p>}
@@ -306,7 +306,7 @@ export function Ake2Toolbar({
                 </div>
               )}
               <FieldDescription id={id("logo-help")}>
-                支持 PNG、JPEG，最大 {ake2TemplateSpec.collabLogoUpload.maxBytes / 1024 / 1024} MB。
+                支持 PNG、JPEG、WebP，最大 {ake2TemplateSpec.collabLogoUpload.maxBytes / 1024 / 1024} MB。
               </FieldDescription>
               {form.collabLogo && <FieldDescription className="break-all">当前 LOGO：{form.collabLogo.name}</FieldDescription>}
               {isLogoLoading && <p role="status" className="text-sm text-muted-foreground">正在读取 LOGO…</p>}

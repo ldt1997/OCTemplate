@@ -1,6 +1,9 @@
 import type { BrFormState } from "@/components/br/brConfig";
 import { brTemplateSpec } from "@/components/br/brConfig";
-import { ensureBrFontsLoaded } from "@/components/br/brResources";
+import {
+  ensureBrFontsLoaded,
+  loadBrFrameImages,
+} from "@/components/br/brResources";
 import { drawBrFrame } from "@/components/br/brRenderer";
 
 export async function exportBrImage(form: BrFormState) {
@@ -16,7 +19,7 @@ export async function exportBrImage(form: BrFormState) {
 
   await ensureBrFontsLoaded();
   context.scale(exportScale, exportScale);
-  await drawBrFrame(context, form);
+  drawBrFrame(context, form, await loadBrFrameImages(form));
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
