@@ -1,37 +1,11 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "@/components/shared/errorBoundary";
+import { templateList } from "@/data/templateList";
 import { HomePage } from "@/pages/homePage";
 
-const Ake2Page = lazy(async () => {
-  const module = await import("@/pages/ake2Page");
-  return { default: module.Ake2Page };
-});
-
-const AkRecruitPage = lazy(async () => {
-  const module = await import("@/pages/akRecruitPage");
-  return { default: module.AkRecruitPage };
-});
-
-const LuoxiaoheiPage = lazy(async () => {
-  const module = await import("@/pages/luoxiaoheiPage");
-  return { default: module.LuoxiaoheiPage };
-});
-
-const NotmecorePage = lazy(async () => {
-  const module = await import("@/pages/notmecorePage");
-  return { default: module.NotmecorePage };
-});
-
-const BrPage = lazy(async () => {
-  const module = await import("@/pages/brPage");
-  return { default: module.BrPage };
-});
-
-const FancamPage = lazy(async () => {
-  const module = await import("@/pages/fancamPage");
-  return { default: module.FancamPage };
-});
+// Created once at module level: a lazy component created during render would remount its page.
+const templateRoutes = templateList.map(({ path, load }) => ({ path, Page: lazy(load) }));
 
 function RouteFallback() {
   return (
@@ -49,12 +23,9 @@ export function AppRoutes() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/home" element={<HomePage />} />
-            <Route path="/akrecruit" element={<AkRecruitPage />} />
-            <Route path="/ake2" element={<Ake2Page />} />
-            <Route path="/luoxiaohei" element={<LuoxiaoheiPage />} />
-            <Route path="/notmecore" element={<NotmecorePage />} />
-            <Route path="/br" element={<BrPage />} />
-            <Route path="/fancam" element={<FancamPage />} />
+            {templateRoutes.map(({ path, Page }) => (
+              <Route key={path} path={path} element={<Page />} />
+            ))}
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
         </Suspense>

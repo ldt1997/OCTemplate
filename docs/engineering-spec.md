@@ -32,7 +32,6 @@ src/
   lib/                  通用工具函数，如图片、字体和导出
   pages/                路由页面
   styles/               全局样式和字体声明
-  types/                通用类型定义
 ```
 
 ## 模板模块推荐结构
@@ -60,9 +59,8 @@ src/components/<template>/<template>Layout.ts
 
 `<template>Page.tsx`
 
-- 组合页面结构。
-- 配置 Header 操作，如导出按钮。
-- 组合 Toolbar、Viewport、Canvas。
+- 引入模板的字体 CSS。
+- 通过 `EditorShell` 组合 Toolbar、Viewport 和 Canvas；导出按钮、侧栏、Drawer、错误提示和 SEO 由外壳处理。
 - 不直接承载复杂状态、副作用和绘制逻辑。
 
 `use<Template>Editor.ts`

@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { TemplateItem } from "@/types/template";
+import type { TemplateItem } from "@/data/templateList";
 
 type TemplateCardProps = {
   template: TemplateItem;

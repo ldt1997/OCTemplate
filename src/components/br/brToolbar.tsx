@@ -1,3 +1,4 @@
+import type { ToolbarVariant } from "@/components/layout/editorShell";
 import type { ChangeEvent } from "react";
 import type {
   BrFormState,
@@ -23,7 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 type BrToolbarProps = {
-  variant: "desktop" | "mobile";
+  variant: ToolbarVariant;
   form: BrFormState;
   imageError: string | null;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;

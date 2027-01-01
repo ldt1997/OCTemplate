@@ -22,7 +22,8 @@ npm run fonts:convert    # 把 src/assets 下的 .otf 转为 .woff2（完整字�
 
 每个模板是一个自包含模块，模板之间不互相引用：
 
-- `src/pages/<t>Page.tsx`：只做编排（Header 导出按钮、桌面侧栏、移动端 Drawer、SEO），并引入该模板的字体 CSS。
+- `src/pages/<t>Page.tsx`：引入该模板的字体 CSS，把 hook 的结果传给 `EditorShell`，并放入画布和弹窗。
+- `src/components/layout/editorShell.tsx`：六个模板页共用的外壳，包含导出按钮、桌面侧栏、移动端 Drawer、错误提示和 SEO。
 - `src/components/<t>/`：模板的全部逻辑。
 - `src/assets/<t>/`：模板图片。字体统一放在 `src/assets/fonts/<family>/`，供多个模板共用。
 - `src/components/shared/`：跨模板共用的组件，如 `ColorInput`（手输颜色时只提交完整的六位色值）、`ImageUploadField`、`SliderField`、`ImageCropDialog` 和 `ErrorBoundary`。
@@ -33,7 +34,7 @@ npm run fonts:convert    # 把 src/assets 下的 .otf 转为 .woff2（完整字�
 
 ```text
 useAke2Editor（表单状态、上传、资源加载、导出）
-  ├─ toolbarProps ──> Toolbar（桌面与移动端共用，variant 区分外壳）
+  ├─ toolbarProps ──> Toolbar（由 EditorShell 放进侧栏或 Drawer，variant 区分外壳）
   ├─ form + resources ──> Canvas ─┐
   └─ form + resources ──> Poster ─┴─> Renderer.drawAke2Frame（唯一的绘制入口）
                                         └─ 读取 Config 的 templateSpec 与 Layout 纯函数
@@ -81,7 +82,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 - `shadowBlur` / `shadowOffset` 不受 `context.scale()` 影响，需手动乘以像素比例（见 `ake2Renderer.ts` 的 `withShadow`），否则预览和导出的阴影不一致。
 - 宽高为 `100%` 的 SVG 直接解码会得到浏览器默认尺寸，绘制前要写入明确的宽高（用 `loadSvgImage`）。
 - 移动端的 `context.filter` 不可靠，用到滤镜时参考 `notmecoreImageDraw.ts` 的像素级 fallback。
-- 桌面和移动端 Toolbar 可能同时挂载，表单控件的 id 要带上 `variant`。
+- `EditorShell` 按 1024px 断点只挂载一份 Toolbar，表单控件的 id 不用区分 `variant`。跨过断点或关闭 Drawer 会卸载 Toolbar，要保留的状态应放在编辑器 hook 里。
 
 ## 新增模板
 
@@ -99,12 +100,12 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 
 ### 接入点
 
-除模板模块本身，还要改这几处：
+除模板模块本身，还要改这两处：
 
-- `src/app/routes.tsx`：用 `lazy` 注册路由，路径全小写。
-- `src/data/templateList.ts`：首页卡片，顺序即展示顺序；预览图为 `src/assets/<t>/preview.webp`，按 16:9 裁切显示。
-- `src/data/siteMetadata.ts`：在 `seoPages` 中添加条目，由 Page 传给 `SeoMeta`。
-- `public/sitemap.xml`：手工维护，容易漏。
+- `src/data/siteMetadata.ts`：在 `seoPages` 中添加条目，路径全小写，也只在这里写。这个文件会被 `vite.config.ts` 引入，只能放纯数据，不要引入图片或使用 `@/` 别名。
+- `src/data/templateList.ts`：用相同的 key 添加首页卡片和页面的 `import()`，顺序即展示顺序；预览图为 `src/assets/<t>/preview.webp`，按 16:9 裁切显示。
+
+两边的 key 不一致时构建会失败。路由由 `src/app/routes.tsx` 根据列表生成，`sitemap.xml` 由 `vite.config.ts` 在构建时生成，都不用手改。
 
 ### 验证
 
