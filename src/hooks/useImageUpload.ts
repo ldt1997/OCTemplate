@@ -65,6 +65,7 @@ export function useImageUpload({ rule, label, onLoad }: ImageUploadOptions) {
     setError(validationError);
     setIsLoading(!validationError);
     if (validationError) return;
+    discardDraft();
 
     const url = URL.createObjectURL(file);
     ownedUrls.current.add(url);

@@ -1,19 +1,14 @@
+import type { CropArea } from "@/components/shared/imageCropDialog";
+import type { UploadedImage } from "@/hooks/useImageUpload";
 import type { Ake2BranchValue, Ake2ProfessionValue } from "./ake2Professions";
 
-export type Ake2Image = {
-  url: string;
-  name: string;
-  width: number;
-  height: number;
-};
-
-export type Ake2Background = Ake2Image & { crop: { x: number; y: number; width: number; height: number } };
+export type Ake2Background = UploadedImage & { crop: CropArea };
 
 export type Ake2FormState = {
   backgroundImage: Ake2Background | null;
-  collabLogo: Ake2Image | null;
+  collabLogo: UploadedImage | null;
   logoScale: number;
-  image: Ake2Image | null;
+  image: UploadedImage | null;
   scale: number;
   imagePosition: { x: number; y: number };
   themeColor: string;
@@ -26,6 +21,7 @@ export type Ake2FormState = {
   description: string;
 };
 
+const acceptedImageTypes = ["image/png", "image/jpeg", "image/webp"] as readonly string[];
 
 export const ake2TemplateSpec = {
   canvasWidth: 3000,
@@ -33,15 +29,15 @@ export const ake2TemplateSpec = {
   filePrefix: "ake2",
   logoScale: { min: 0.5, max: 3, step: 0.01 },
   backgroundUpload: {
-    acceptedTypes: ["image/png", "image/jpeg", "image/webp"] as readonly string[],
+    acceptedTypes: acceptedImageTypes,
     maxBytes: 15 * 1024 * 1024,
   },
   collabLogoUpload: {
-    acceptedTypes: ["image/png", "image/jpeg", "image/webp"] as readonly string[],
+    acceptedTypes: acceptedImageTypes,
     maxBytes: 10 * 1024 * 1024,
   },
   image: {
-    acceptedTypes: ["image/png", "image/jpeg", "image/webp"] as readonly string[],
+    acceptedTypes: acceptedImageTypes,
     maxBytes: 15 * 1024 * 1024,
     scale: { min: 50, max: 300, step: 1 },
     // 100% 时高度等于画布高度，与 akrecruit 相同。

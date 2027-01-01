@@ -1,11 +1,12 @@
 import "@/styles/ake2-fonts.css";
 import { SlidersHorizontal } from "lucide-react";
-import { Ake2BackgroundCropDialog } from "@/components/ake2/ake2BackgroundCropDialog";
 import { Ake2Canvas } from "@/components/ake2/ake2Canvas";
+import { ake2TemplateSpec } from "@/components/ake2/ake2Config";
 import { Ake2Toolbar } from "@/components/ake2/ake2Toolbar";
 import { Ake2Viewport } from "@/components/ake2/ake2Viewport";
 import { useAke2Editor } from "@/components/ake2/useAke2Editor";
 import { AppLayout } from "@/components/layout/appLayout";
+import { ImageCropDialog } from "@/components/shared/imageCropDialog";
 import { SeoMeta } from "@/components/seo/SeoMeta";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -72,7 +73,12 @@ export function Ake2Page() {
           </div>
         </section>
       </div>
-      <Ake2BackgroundCropDialog {...backgroundCropDialogProps} />
+      <ImageCropDialog
+        title="裁剪背景图片"
+        aspect={ake2TemplateSpec.canvasWidth / ake2TemplateSpec.canvasHeight}
+        aspectLabel="4:3"
+        {...backgroundCropDialogProps}
+      />
     </AppLayout>
   );
 }
