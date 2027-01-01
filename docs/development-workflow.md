@@ -146,22 +146,6 @@ npm run build
 
 如果某一步变得过大，应继续拆分。
 
-## 临时 prompt 文件处理
-
-当前保留：
-
-- `docs/prompts/new-template-prompt.md`
-- `docs/prompts/preview-dom-to-canvas.md`
-
-它们的定位是历史参考和迁移来源。
-
-后续可以删除它们，但建议满足两个条件：
-
-1. 正式文档已经覆盖其中的长期规则。
-2. 已经用正式文档完成至少一次新模板开发验证。
-
-删除后，应以 `docs/index.md`、`docs/product-spec.md`、`docs/engineering-spec.md`、`docs/new-template-requirements.md` 和 `docs/development-workflow.md` 为唯一规范来源。
-
 ## 新增模板 checklist
 
 需求阶段：

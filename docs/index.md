@@ -17,14 +17,3 @@ OCTemplate 是一个基于 React + Vite + TypeScript 的图片模板生成网站
 2. 再对照 [产品规格](./product-spec.md) 确认页面和体验是否符合项目定位。
 3. 开发前阅读 [工程规范](./engineering-spec.md)，确定模块边界和预览导出方案。
 4. 开发过程中按 [开发流程](./development-workflow.md) 小步推进和验证。
-
-## prompts 目录定位
-
-`docs/prompts/` 中的文件是历史开发 prompt 和方案草稿：
-
-- `new-template-prompt.md`
-- `preview-dom-to-canvas.md`
-
-这些文件暂时保留，用作迁移参考。长期规范以当前目录下的正式文档为准。
-
-当正式文档已经完整覆盖旧 prompt 内容，并且至少完成一次新模板开发验证后，可以删除 `docs/prompts/` 中的临时 prompt，避免两套规则分叉。
