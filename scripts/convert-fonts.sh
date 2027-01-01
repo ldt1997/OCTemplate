@@ -11,7 +11,8 @@ Usage:
 
 Description:
   Convert .otf font files to .woff2 with pyftsubset while keeping the full
-  character set.
+  character set. Hinting and CFF subroutines are dropped: glyph outlines and
+  metrics stay the same, and Source Han fonts become about 25% smaller.
 
 Arguments:
   path    Optional file or directory. When omitted, the script scans src/assets.
@@ -85,7 +86,13 @@ for font_path in "${otf_files[@]}"; do
   pyftsubset "$font_path" \
     --output-file="$output_path" \
     --flavor=woff2 \
-    --unicodes='*'
+    --unicodes='*' \
+    --glyphs='*' \
+    --layout-features='*' \
+    --name-IDs='*' \
+    --notdef-outline \
+    --no-hinting \
+    --desubroutinize
 
   converted_count=$((converted_count + 1))
 done

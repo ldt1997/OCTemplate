@@ -69,19 +69,19 @@ export const fancamTemplateSpec = {
   },
   fonts: {
     chironMedium: {
-      family:
-        '"Chiron GoRound TC Medium", "PingFang TC", "PingFang SC", "Microsoft JhengHei", sans-serif',
-      load: '16px "Chiron GoRound TC Medium"',
+      family: "Chiron GoRound TC Medium",
+      weight: 500,
+      fallback: '"PingFang TC", "PingFang SC", "Microsoft JhengHei", sans-serif',
     },
     chironBold: {
-      family:
-        '"Chiron GoRound TC Bold", "PingFang TC", "PingFang SC", "Microsoft JhengHei", sans-serif',
-      load: '16px "Chiron GoRound TC Bold"',
+      family: "Chiron GoRound TC Bold",
+      weight: 700,
+      fallback: '"PingFang TC", "PingFang SC", "Microsoft JhengHei", sans-serif',
     },
     chironHei: {
-      family:
-        '"Chiron Hei HK", "PingFang HK", "PingFang TC", "PingFang SC", sans-serif',
-      load: '16px "Chiron Hei HK"',
+      family: "Chiron Hei HK",
+      weight: 700,
+      fallback: '"PingFang HK", "PingFang TC", "PingFang SC", sans-serif',
     },
   },
   layers: {

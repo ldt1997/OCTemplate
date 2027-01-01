@@ -86,11 +86,10 @@ function drawTextWithStyle(
   },
 ) {
   const font = fancamTemplateSpec.fonts[layer.font];
-  const fontWeight =
-    layer.fontWeight ?? (layer.font === "chironBold" ? 700 : 500);
+  const fontWeight = layer.fontWeight ?? font.weight;
 
   context.save();
-  context.font = `${fontWeight} ${layer.fontSize}px ${font.family}`;
+  context.font = `${fontWeight} ${layer.fontSize}px "${font.family}", ${font.fallback}`;
   context.textAlign = "left";
   context.textBaseline = "alphabetic";
   context.fillStyle = style.fillColor;
@@ -192,11 +191,10 @@ function measureTextLayerWidth(
   },
 ) {
   const font = fancamTemplateSpec.fonts[layer.font];
-  const fontWeight =
-    layer.fontWeight ?? (layer.font === "chironBold" ? 700 : 500);
+  const fontWeight = layer.fontWeight ?? font.weight;
 
   context.save();
-  context.font = `${fontWeight} ${layer.fontSize}px ${font.family}`;
+  context.font = `${fontWeight} ${layer.fontSize}px "${font.family}", ${font.fallback}`;
 
   if (!layer.letterSpacingRatio) {
     const width = context.measureText(text).width;

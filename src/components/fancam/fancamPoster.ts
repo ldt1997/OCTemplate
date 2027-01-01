@@ -16,7 +16,7 @@ export async function exportFancamImage(form: FancamFormState) {
     throw new Error("当前环境不支持导出画布。");
   }
 
-  await ensureFancamFontsLoaded();
+  await ensureFancamFontsLoaded(form.template);
   drawFancamFrame(context, form, await loadFancamFrameImages(form));
 
   return new Promise<Blob>((resolve, reject) => {

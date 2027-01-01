@@ -2,6 +2,7 @@ import type {
   NotmecoreFormState,
   NotmecoreImageSize,
 } from "@/components/notmecore/notmecoreConfig";
+import { clearNotmecoreFilterCache } from "@/components/notmecore/notmecoreImageFilters";
 import { ensureNotmecoreFontsLoaded } from "@/components/notmecore/notmecoreResources";
 import {
   drawNotmecoreFrame,
@@ -25,7 +26,12 @@ export async function exportNotmecoreImage(
   }
 
   await ensureNotmecoreFontsLoaded();
-  await drawNotmecoreFrame(context, form.imageUrl, form, imageSize, imageSize);
+  try {
+    await drawNotmecoreFrame(context, form.imageUrl, form, imageSize, imageSize);
+  } finally {
+    // Do not hold on to full-size canvases after an export.
+    clearNotmecoreFilterCache(form.imageUrl);
+  }
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
