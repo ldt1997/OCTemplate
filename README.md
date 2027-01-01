@@ -1,102 +1,98 @@
 # OCTemplate
 
-一个基于 React + Vite + TypeScript 的图片模板生成网站。用户可以选择模板、上传图片、调整参数、实时预览，并导出固定尺寸的最终图片。
+A browser-based image template generator: pick a template, upload your images, adjust the settings with a live preview, and export a PNG.
 
-当前已实现模板：
+**Live site:** https://octemplate.top (the interface is in Chinese)
 
-- `ake2`：明日方舟干员精二海报
-- `akRecruit`：明日方舟干员招募界面
-- `fancam`：舞台直拍封面
-- `luoxiaohei`：罗小黑人物双色海报
-- `notmecore`：GLITCH & ASCII ART
-- `br`：《大逃杀》人物公式书
+There is no backend. Uploaded images are processed in the browser and never leave your device.
 
-## 技术栈
+## Templates
 
-- React 19
-- Vite
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- lucide-react
+| Template | Path | Export size (px) |
+| --- | --- | --- |
+| Arknights Elite 2 operator poster (明日方舟干员精二海报) | `/ake2` | 3000 × 2250 |
+| Arknights recruitment screen (明日方舟干员招募界面) | `/akrecruit` | 1920 × 1080 |
+| K-pop stage fancam cover (舞台直拍封面) | `/fancam` | 1920 × 1080 |
+| The Legend of Luo Xiaohei two-tone character poster (罗小黑人物双色海报) | `/luoxiaohei` | 1080 × 1920 |
+| Glitch & ASCII art | `/notmecore` | Same as the uploaded image |
+| Battle Royale character guidebook page (《大逃杀》人物公式书) | `/br` | 1584 × 2448 |
 
-## 功能概览
+## Features
 
-- 首页模板列表
-- 模板页面路由
-- 浏览器端和移动端自适应工具栏
-- 固定尺寸或跟随上传图片尺寸的模板预览
-- 上传图片后拖拽、缩放角色图
-- 本地图片和字体资源管理
-- Canvas 导出 PNG
-- 浅色 / 暗黑模式切换
+- Live preview while you edit
+- Image upload with position, scale or crop controls, depending on the template
+- PNG export at a size that does not depend on your screen
+- Desktop and mobile layouts
+- Light and dark themes
 
-## 本地开发
+## Tech stack
 
-安装依赖：
+React 19, TypeScript, Vite 6, Tailwind CSS 3 and shadcn/ui. Images are rendered with the Canvas API.
+
+## Getting started
+
+Requires Node.js 18, 20, or 22 and later.
 
 ```bash
 npm install
-```
-
-启动开发环境：
-
-```bash
 npm run dev
 ```
 
-生产构建：
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run fonts:convert` | Convert `.otf` fonts under `src/assets` to `.woff2` |
 
-```bash
-npm run build
-```
+There are no automated tests or lint rules; `npm run build` is the only automated check.
 
-本地预览构建结果：
+### Converting fonts
 
-```bash
-npm run preview
-```
-
-字体格式转换：
-
-```bash
-npm run fonts:convert
-```
-
-转换指定目录或单个字体文件：
-
-```bash
-bash ./scripts/convert-fonts.sh src/assets/fonts
-bash ./scripts/convert-fonts.sh src/assets/fonts/source-han-sans-sc/SourceHanSansSC-Normal.otf
-```
-
-脚本依赖 `pyftsubset`，首次使用前请先安装：
+The font script needs `pyftsubset`:
 
 ```bash
 pip install fonttools brotli zopfli
 ```
 
-## 项目结构
+To convert a single file or folder, pass its path:
+
+```bash
+npm run fonts:convert -- src/assets/fonts/source-han-sans-sc
+```
+
+## Project structure
 
 ```text
 src/
-  app/                  应用入口、路由、Provider
-  assets/               模板图片、图标、字体等静态资源
+  app/            App entry, routes and providers
+  assets/         Template images and shared fonts
   components/
-    <template>/         各模板的组件、绘制与导出逻辑
-    layout/             页面布局组件
-    seo/                页面 SEO 信息
-    shared/             共享功能组件
-    template/           首页模板卡片等模板入口组件
-    ui/                 shadcn/ui 基础组件
-  data/                 模板列表等静态数据
-  lib/                  通用工具函数
-  pages/                路由页面
-  styles/               全局样式和各模板字体声明
-  types/                通用类型定义
-docs/                   产品规格、工程规范、新增模板需求与开发流程
+    <template>/   Form, preview, rendering and export code for one template
+    layout/       Page layout, including the shared editor shell
+    seo/          Page metadata
+    shared/       Components shared by templates
+    template/     Home page template cards
+    ui/           shadcn/ui components
+  data/           Template list and site metadata
+  hooks/          Shared hooks, such as image upload
+  lib/            Shared image, font and export utilities
+  pages/          Route pages
+  styles/         Global styles and font declarations
+docs/             Product, engineering and template requirement docs (Chinese)
+scripts/          Font conversion script
 ```
 
-## 部署
+## Adding a template
 
-项目部署在 Cloudflare Pages。
+Use `ake2` as the reference implementation.
+
+1. Fill in the [template requirements form](docs/new-template-requirements.md).
+2. Build the template in `src/components/<template>/` and add its page to `src/pages/`. The preview and the export must use the same renderer.
+3. Register it under the same key in `src/data/siteMetadata.ts` and `src/data/templateList.ts`. The route, home page card and sitemap are generated from these two files.
+
+See [CLAUDE.md](CLAUDE.md) for the architecture and conventions, and the [engineering spec](docs/engineering-spec.md) for file responsibilities. Both are in Chinese.
+
+## Deployment
+
+The site is hosted on Cloudflare Pages. Do not add a top-level `404.html`: without one, Cloudflare Pages serves `index.html` for unknown paths, which direct links such as `/ake2` rely on.
