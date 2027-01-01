@@ -90,7 +90,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 
 1. 对照 `docs/new-template-requirements.md` 检查需求。素材可能是 Figma 链接、文字需求表、参考截图或本地素材目录，也可能混合提供。缺少导出尺寸、图层顺序、字段或字体时先提问。从截图估算出来的数值要明确标为估算，请用户校正。
 2. 给出结构方案：要创建和修改的文件、各自职责、暂不实现的内容。**用户确认后才开始写代码。**
-3. 按 `docs/development-workflow.md` 小步实现。
+3. 小步实现，每步可单独提交：基础结构与接入点 → Toolbar 和默认状态 → Canvas 预览 → 资源和字体加载 → 导出 → 移动端适配。某一步过大时继续拆分。
 4. 验证后提交。
 
 需要先问用户的情况：
@@ -126,6 +126,5 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 - `docs/engineering-spec.md`：各文件职责、预览导出一致性、资源与性能规则。
 - `docs/product-spec.md`：页面架构、UI 风格、暂不优先的方向。
 - `docs/new-template-requirements.md`：需求填写表与验收清单。
-- `docs/development-workflow.md`：分阶段步骤与 checklist。
 
 这些文档与本文件冲突时，以本文件为准。

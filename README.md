@@ -90,11 +90,11 @@ src/
     template/           首页模板卡片等模板入口组件
     ui/                 shadcn/ui 基础组件
   data/                 模板列表等静态数据
+  hooks/                跨模板共用的 hook
   lib/                  通用工具函数
   pages/                路由页面
   styles/               全局样式和各模板字体声明
-  types/                通用类型定义
-docs/                   产品规格、工程规范、新增模板需求与开发流程
+docs/                   产品规格、工程规范与新增模板需求
 ```
 
 ## 部署
