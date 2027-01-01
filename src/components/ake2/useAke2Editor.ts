@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { downloadBlob } from "@/lib/exportImage";
+import { loadImage, releaseObjectUrl } from "@/lib/imageResource";
 import { ake2TemplateSpec, initialAke2FormState, type Ake2FormState, type Ake2Background } from "./ake2Config";
 import { ake2Professions } from "./ake2Professions";
 import { getAke2ImageSources, getAke2SelectionKey, type Ake2Point } from "./ake2Layout";
 import { exportAke2Image } from "./ake2Poster";
-import {
-  disposeAke2ObjectUrl, ensureAke2FontsLoaded, loadAke2Image,
-  loadAke2Resources, type Ake2Resources,
-} from "./ake2Resources";
+import { ensureAke2FontsLoaded, loadAke2Resources, type Ake2Resources } from "./ake2Resources";
 
 type TextField = "name" | "enName" | "watermark" | "description";
 
@@ -36,7 +35,7 @@ export function useAke2Editor() {
   const [isBackgroundLoading, setIsBackgroundLoading] = useState(false);
 
   const releaseUrl = (url: string) => {
-    if (ownedUrls.current.delete(url)) disposeAke2ObjectUrl(url);
+    if (ownedUrls.current.delete(url)) releaseObjectUrl(url);
   };
 
   useEffect(() => {
@@ -54,7 +53,7 @@ export function useAke2Editor() {
       uploadVersion.current += 1;
       logoUploadVersion.current += 1;
       backgroundUploadVersion.current += 1;
-      urls.forEach(disposeAke2ObjectUrl);
+      urls.forEach(releaseObjectUrl);
       urls.clear();
     };
   }, []);
@@ -86,15 +85,7 @@ export function useAke2Editor() {
       // 捕获点击时的表单与已解码资源；导出期间继续编辑不会改变本次导出。
       const blob = await exportAke2Image(form, resources);
       if (!mounted.current) return;
-      const url = URL.createObjectURL(blob);
-      ownedUrls.current.add(url);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${ake2TemplateSpec.filePrefix}_${Date.now()}.png`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => releaseUrl(url), 1000);
+      downloadBlob(blob, `${ake2TemplateSpec.filePrefix}_${Date.now()}.png`);
     } catch (error) {
       if (mounted.current) setExportError(error instanceof Error ? error.message : "导出失败，请重试。");
     } finally {
@@ -121,7 +112,7 @@ export function useAke2Editor() {
     ownedUrls.current.add(url);
     setIsImageLoading(true);
     try {
-      const image = await loadAke2Image(url);
+      const image = await loadImage(url);
       if (version !== uploadVersion.current) {
         releaseUrl(url);
         return;
@@ -161,7 +152,7 @@ export function useAke2Editor() {
     ownedUrls.current.add(url);
     setIsLogoLoading(true);
     try {
-      const image = await loadAke2Image(url);
+      const image = await loadImage(url);
       if (version !== logoUploadVersion.current) {
         releaseUrl(url);
         return;
@@ -208,7 +199,7 @@ export function useAke2Editor() {
     ownedUrls.current.add(url);
     setIsBackgroundLoading(true);
     try {
-      const image = await loadAke2Image(url);
+      const image = await loadImage(url);
       if (version !== backgroundUploadVersion.current) { releaseUrl(url); return; }
       const aspect = ake2TemplateSpec.canvasWidth / ake2TemplateSpec.canvasHeight;
       const width = Math.min(image.naturalWidth, image.naturalHeight * aspect);

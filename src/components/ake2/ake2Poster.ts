@@ -1,3 +1,4 @@
+import { canvasToPngBlob } from "@/lib/exportImage";
 import { ake2TemplateSpec, type Ake2FormState } from "./ake2Config";
 import { getAke2ImageSources, getAke2SelectionKey } from "./ake2Layout";
 import { drawAke2Frame } from "./ake2Renderer";
@@ -13,12 +14,7 @@ export async function exportAke2Image(form: Ake2FormState, resources: Ake2Resour
   if (!context) throw new Error("无法创建导出画布。");
   try {
     drawAke2Frame(context, form, resources);
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("PNG 生成失败，请重试。"));
-      }, "image/png");
-    });
+    return await canvasToPngBlob(canvas);
   } finally {
     canvas.width = 0;
     canvas.height = 0;
