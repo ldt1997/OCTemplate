@@ -3,15 +3,12 @@ type NotmecoreImageFilterOptions = {
   contrast: number;
 };
 
-const baseImageCanvasCache = new Map<string, HTMLCanvasElement>();
+type CachedCanvas = { src: string; key: string; canvas: HTMLCanvasElement };
 
-function getBaseImageCacheKey(
-  src: string,
-  width: number,
-  height: number,
-) {
-  return `${src}::${width}x${height}`;
-}
+// Only the latest canvas of each kind is kept, because one can take tens of MB.
+// The base makes filter sliders cheaper; the filtered result makes every other edit cheaper.
+let baseCache: CachedCanvas | null = null;
+let filteredCache: CachedCanvas | null = null;
 
 function createFilterCanvas(width: number, height: number) {
   const canvas = document.createElement("canvas");
@@ -31,93 +28,84 @@ function getBaseImageCanvas(
   width: number,
   height: number,
 ) {
-  const cacheKey = getBaseImageCacheKey(image.src, width, height);
-  const cachedCanvas = baseImageCanvasCache.get(cacheKey);
-  if (cachedCanvas) {
-    return cachedCanvas;
+  const key = `${image.src}::${width}x${height}`;
+  if (baseCache?.key === key) {
+    return baseCache.canvas;
   }
 
   const { canvas, context } = createFilterCanvas(width, height);
   context.drawImage(image, 0, 0, width, height);
-  baseImageCanvasCache.set(cacheKey, canvas);
+  baseCache = { src: image.src, key, canvas };
 
   return canvas;
 }
 
 function clampChannel(value: number) {
-  return Math.max(0, Math.min(255, value));
+  return value < 0 ? 0 : value > 255 ? 255 : value;
 }
 
-function applySaturation(
-  red: number,
-  green: number,
-  blue: number,
-  saturation: number,
+/** Runs once per pixel over the whole image, so it avoids allocating inside the loop. */
+function applyFilters(
+  data: Uint8ClampedArray,
+  { saturation, contrast }: NotmecoreImageFilterOptions,
 ) {
-  if (saturation === 1) {
-    return [red, green, blue] as const;
+  for (let index = 0; index < data.length; index += 4) {
+    let red = data[index];
+    let green = data[index + 1];
+    let blue = data[index + 2];
+
+    if (saturation !== 1) {
+      const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+      red = clampChannel(luminance + (red - luminance) * saturation);
+      green = clampChannel(luminance + (green - luminance) * saturation);
+      blue = clampChannel(luminance + (blue - luminance) * saturation);
+    }
+
+    if (contrast !== 1) {
+      red = clampChannel((red - 128) * contrast + 128);
+      green = clampChannel((green - 128) * contrast + 128);
+      blue = clampChannel((blue - 128) * contrast + 128);
+    }
+
+    data[index] = red;
+    data[index + 1] = green;
+    data[index + 2] = blue;
   }
-
-  const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
-
-  return [
-    clampChannel(luminance + (red - luminance) * saturation),
-    clampChannel(luminance + (green - luminance) * saturation),
-    clampChannel(luminance + (blue - luminance) * saturation),
-  ] as const;
 }
 
-function applyContrast(value: number, contrast: number) {
-  if (contrast === 1) {
-    return value;
-  }
-
-  return clampChannel((value - 128) * contrast + 128);
-}
-
+/** The returned canvas is shared with the cache, so callers must only read from it. */
 export function createFilteredImageCanvas(
   image: HTMLImageElement,
   width: number,
   height: number,
   options: NotmecoreImageFilterOptions,
 ) {
-  const baseCanvas = getBaseImageCanvas(image, width, height);
+  const { saturation, contrast } = options;
+  const key = `${image.src}::${width}x${height}::${saturation}::${contrast}`;
+  if (filteredCache?.key === key) {
+    return filteredCache.canvas;
+  }
 
-  if (options.saturation === 1 && options.contrast === 1) {
+  const baseCanvas = getBaseImageCanvas(image, width, height);
+  if (saturation === 1 && contrast === 1) {
     return baseCanvas;
   }
 
   const { canvas, context } = createFilterCanvas(width, height);
   context.drawImage(baseCanvas, 0, 0);
-
   const imageData = context.getImageData(0, 0, width, height);
-  const { data } = imageData;
-
-  for (let index = 0; index < data.length; index += 4) {
-    const [nextRed, nextGreen, nextBlue] = applySaturation(
-      data[index] ?? 0,
-      data[index + 1] ?? 0,
-      data[index + 2] ?? 0,
-      options.saturation,
-    );
-
-    data[index] = applyContrast(nextRed, options.contrast);
-    data[index + 1] = applyContrast(nextGreen, options.contrast);
-    data[index + 2] = applyContrast(nextBlue, options.contrast);
-  }
-
+  applyFilters(imageData.data, options);
   context.putImageData(imageData, 0, 0);
+  filteredCache = { src: image.src, key, canvas };
+
   return canvas;
 }
 
-export function clearNotmecoreBaseImageCanvasCache(src: string | null) {
-  if (!src) {
-    return;
+export function clearNotmecoreFilterCache(src: string | null) {
+  if (baseCache?.src === src) {
+    baseCache = null;
   }
-
-  for (const key of baseImageCanvasCache.keys()) {
-    if (key.startsWith(`${src}::`)) {
-      baseImageCanvasCache.delete(key);
-    }
+  if (filteredCache?.src === src) {
+    filteredCache = null;
   }
 }

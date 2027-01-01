@@ -1,6 +1,6 @@
 import type { NotmecoreImageSize } from "@/components/notmecore/notmecoreConfig";
 import { notmecoreTextFontSpec } from "@/components/notmecore/notmecoreConfig";
-import { clearNotmecoreBaseImageCanvasCache } from "@/components/notmecore/notmecoreImageFilters";
+import { clearNotmecoreFilterCache } from "@/components/notmecore/notmecoreImageFilters";
 
 const imageResourceCache = new Map<string, Promise<HTMLImageElement>>();
 
@@ -77,7 +77,7 @@ export function disposeNotmecoreObjectUrl(src: string | null) {
     return;
   }
 
-  clearNotmecoreBaseImageCanvasCache(src);
+  clearNotmecoreFilterCache(src);
   clearNotmecoreImageResource(src);
   URL.revokeObjectURL(src);
 }
