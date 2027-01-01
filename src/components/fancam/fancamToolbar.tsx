@@ -1,3 +1,4 @@
+import type { ToolbarVariant } from "@/components/layout/editorShell";
 import type { ChangeEvent } from "react";
 import {
   fancamEffectOptions,
@@ -25,7 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 type FancamToolbarProps = {
-  variant: "desktop" | "mobile";
+  variant: ToolbarVariant;
   form: FancamFormState;
   characterError: string | null;
   backgroundError: string | null;

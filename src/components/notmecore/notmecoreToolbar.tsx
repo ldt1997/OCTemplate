@@ -1,3 +1,4 @@
+import type { ToolbarVariant } from "@/components/layout/editorShell";
 import type { ChangeEvent } from "react";
 import {
   notmecoreTextFontOptions,
@@ -31,7 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type NotmecoreToolbarProps = {
-  variant: "desktop" | "mobile";
+  variant: ToolbarVariant;
   form: NotmecoreFormState;
   imageError: string | null;
   backgroundImageError: string | null;

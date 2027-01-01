@@ -1,3 +1,4 @@
+import type { ToolbarVariant } from "@/components/layout/editorShell";
 import type { ChangeEvent } from "react";
 import {
   MAX_FILE_SIZE_MB,
@@ -33,7 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type AkRecruitToolbarProps = {
-  variant: "desktop" | "mobile";
+  variant: ToolbarVariant;
   form: RecruitFormState;
   imageError: string | null;
   organizationLogoError: string | null;

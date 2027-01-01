@@ -135,8 +135,9 @@ export function useAke2Editor() {
   };
 
   return {
-    form, resources, resourcesReady, resourceError, drawError, setDrawError, fontError, fontsReady,
-    canExport, isExporting, exportError, handleExport, onImagePositionChange,
+    form, resources, resourcesReady, fontsReady, setDrawError,
+    errorMessage: resourceError || fontError || drawError || exportError,
+    canExport, isExporting, handleExport, onImagePositionChange,
     backgroundCropDialogProps: {
       image: backgroundDraft,
       // Recropping the image in use starts from its previous selection.

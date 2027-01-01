@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ToolbarVariant } from "@/components/layout/editorShell";
 import { ake2TemplateSpec } from "./ake2Config";
 import { ake2Professions } from "./ake2Professions";
 import type { useAke2Editor } from "./useAke2Editor";
@@ -29,7 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 type Ake2ToolbarProps = ReturnType<typeof useAke2Editor>["toolbarProps"] & {
-  variant: "desktop" | "mobile";
+  variant: ToolbarVariant;
 };
 
 function Section({
@@ -62,7 +63,7 @@ export function Ake2Toolbar({
   onTextChange,
   onThemeColorChange,
 }: Ake2ToolbarProps) {
-  const id = (field: string) => `ake2-${variant}-${field}`;
+  const id = (field: string) => `ake2-${field}`;
   const profession = ake2Professions.find(
     (item) => item.value === form.profession,
   )!;

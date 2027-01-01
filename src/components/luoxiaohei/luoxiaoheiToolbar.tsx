@@ -1,3 +1,4 @@
+import type { ToolbarVariant } from "@/components/layout/editorShell";
 import type { ChangeEvent } from "react";
 import {
   fallbackPresetPairs,
@@ -23,7 +24,7 @@ import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type LuoxiaoheiToolbarProps = {
-  variant: "desktop" | "mobile";
+  variant: ToolbarVariant;
   form: LuoxiaoheiFormState;
   imageError: string | null;
   recommendationError: string | null;
