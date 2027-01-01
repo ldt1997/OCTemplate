@@ -3,6 +3,7 @@ import type { FancamFormState } from "@/components/fancam/fancamConfig";
 import { fancamTemplateSpec } from "@/components/fancam/fancamConfig";
 import type { FancamDisplaySize } from "@/components/fancam/fancamLayout";
 import { drawFancamFrame } from "@/components/fancam/fancamRenderer";
+import { loadFancamFrameImages } from "@/components/fancam/fancamResources";
 
 type FancamCanvasProps = {
   form: FancamFormState;
@@ -18,8 +19,6 @@ export function FancamCanvas({
   onCharacterDrag,
 }: FancamCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const drawRequestRef = useRef<number | null>(null);
-  const drawTokenRef = useRef(0);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -34,29 +33,30 @@ export function FancamCanvas({
     }
 
     let cancelled = false;
-    const drawToken = drawTokenRef.current + 1;
-    drawTokenRef.current = drawToken;
+    let drawRequest: number | null = null;
 
-    if (drawRequestRef.current !== null) {
-      cancelAnimationFrame(drawRequestRef.current);
-    }
+    void loadFancamFrameImages(form)
+      .then((images) => {
+        // The form has changed, so drop this frame and let the newer effect draw.
+        if (cancelled) {
+          return;
+        }
 
-    drawRequestRef.current = requestAnimationFrame(() => {
-      drawRequestRef.current = null;
-
-      void drawFancamFrame(context, form).catch((error) => {
-        if (!cancelled && drawTokenRef.current === drawToken) {
+        drawRequest = requestAnimationFrame(() => {
+          drawFancamFrame(context, form, images);
+        });
+      })
+      .catch((error) => {
+        if (!cancelled) {
           console.error("Fancam 预览绘制失败", error);
         }
       });
-    });
 
     return () => {
       cancelled = true;
 
-      if (drawRequestRef.current !== null) {
-        cancelAnimationFrame(drawRequestRef.current);
-        drawRequestRef.current = null;
+      if (drawRequest !== null) {
+        cancelAnimationFrame(drawRequest);
       }
     };
   }, [form, fontsReady]);

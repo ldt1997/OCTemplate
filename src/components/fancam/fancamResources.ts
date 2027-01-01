@@ -4,7 +4,11 @@ import effectStarUrl from "@/assets/fancam/effect_03.webp";
 import mcdFrontUrl from "@/assets/fancam/front_mcd.webp";
 import sbsFrontUrl from "@/assets/fancam/front_sbs.webp";
 import mbcFrontUrl from "@/assets/fancam/front_mbc.webp";
-import type { FancamEffect, FancamTemplate } from "@/components/fancam/fancamConfig";
+import type {
+  FancamEffect,
+  FancamFormState,
+  FancamTemplate,
+} from "@/components/fancam/fancamConfig";
 import { fancamTemplateSpec } from "@/components/fancam/fancamConfig";
 
 const imageResourceCache = new Map<string, Promise<HTMLImageElement>>();
@@ -63,8 +67,25 @@ export function loadFancamEffectImage(effect: FancamEffect) {
   return loadFancamImage(effectAssetByValue[effect]);
 }
 
-export function getFancamTemplatePreviewImage() {
-  return mbcFrontUrl;
+export type FancamFrameImages = {
+  background: HTMLImageElement | null;
+  effect: HTMLImageElement | null;
+  character: HTMLImageElement | null;
+  template: HTMLImageElement;
+};
+
+/** Load every image a frame needs up front so the renderer can draw synchronously and draws never interleave. */
+export async function loadFancamFrameImages(
+  form: FancamFormState,
+): Promise<FancamFrameImages> {
+  const [background, effect, character, template] = await Promise.all([
+    form.backgroundUrl ? loadFancamImage(form.backgroundUrl) : null,
+    loadFancamEffectImage(form.effect),
+    form.characterUrl ? loadFancamImage(form.characterUrl) : null,
+    loadFancamTemplateImage(form.template),
+  ]);
+
+  return { background, effect, character, template };
 }
 
 export function ensureFancamFontsLoaded() {

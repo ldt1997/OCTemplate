@@ -1,7 +1,10 @@
 import type { FancamFormState } from "@/components/fancam/fancamConfig";
 import { fancamTemplateSpec } from "@/components/fancam/fancamConfig";
 import { drawFancamFrame } from "@/components/fancam/fancamRenderer";
-import { ensureFancamFontsLoaded } from "@/components/fancam/fancamResources";
+import {
+  ensureFancamFontsLoaded,
+  loadFancamFrameImages,
+} from "@/components/fancam/fancamResources";
 
 export async function exportFancamImage(form: FancamFormState) {
   const canvas = document.createElement("canvas");
@@ -14,7 +17,7 @@ export async function exportFancamImage(form: FancamFormState) {
   }
 
   await ensureFancamFontsLoaded();
-  await drawFancamFrame(context, form);
+  drawFancamFrame(context, form, await loadFancamFrameImages(form));
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

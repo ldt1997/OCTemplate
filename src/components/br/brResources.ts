@@ -1,6 +1,6 @@
 import bgImageUrl from "@/assets/br/bg.webp";
 import skullImageUrl from "@/assets/br/skull.webp";
-import { brTemplateSpec } from "@/components/br/brConfig";
+import { brTemplateSpec, type BrFormState } from "@/components/br/brConfig";
 
 const imageResourceCache = new Map<string, Promise<HTMLImageElement>>();
 let brFontsLoadPromise: Promise<void> | null = null;
@@ -34,12 +34,23 @@ export function loadBrImage(src: string) {
   return request;
 }
 
-export function loadBrBackgroundImage() {
-  return loadBrImage(bgImageUrl);
-}
+export type BrFrameImages = {
+  background: HTMLImageElement;
+  skull: HTMLImageElement;
+  photo: HTMLImageElement | null;
+};
 
-export function loadBrSkullImage() {
-  return loadBrImage(skullImageUrl);
+/** Load every image a frame needs up front so the renderer can draw synchronously and draws never interleave. */
+export async function loadBrFrameImages(
+  form: BrFormState,
+): Promise<BrFrameImages> {
+  const [background, skull, photo] = await Promise.all([
+    loadBrImage(bgImageUrl),
+    loadBrImage(skullImageUrl),
+    form.imageUrl ? loadBrImage(form.imageUrl) : null,
+  ]);
+
+  return { background, skull, photo };
 }
 
 export function ensureBrFontsLoaded() {
