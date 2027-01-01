@@ -31,7 +31,9 @@ export function useFancamEditor() {
   const [form, setForm] = useState<FancamFormState>(initialFancamFormState);
   const [characterError, setCharacterError] = useState<string | null>(null);
   const [backgroundError, setBackgroundError] = useState<string | null>(null);
-  const [fontsReady, setFontsReady] = useState(false);
+  // The style whose fonts are loaded. It lags behind form.template while a newly selected style loads.
+  const [loadedFontTemplate, setLoadedFontTemplate] = useState<FancamTemplate | null>(null);
+  const [fontError, setFontError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isBackgroundCropOpen, setIsBackgroundCropOpen] = useState(false);
@@ -45,24 +47,28 @@ export function useFancamEditor() {
 
   useEffect(() => {
     let active = true;
+    const { template } = form;
+    setFontError(null);
 
-    void ensureFancamFontsLoaded()
+    void ensureFancamFontsLoaded(template)
       .then(() => {
         if (active) {
-          setFontsReady(true);
+          setLoadedFontTemplate(template);
         }
       })
       .catch((error) => {
         console.error("Fancam 字体加载失败", error);
         if (active) {
-          setErrorMessage("模板字体加载失败，请刷新页面重试。");
+          setFontError("模板字体加载失败，请切换样式或刷新页面重试。");
         }
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [form.template]);
+
+  const fontsReady = loadedFontTemplate === form.template;
 
   useEffect(() => {
     objectUrlsRef.current = {
@@ -234,7 +240,7 @@ export function useFancamEditor() {
     form,
     fontsReady,
     isExporting,
-    errorMessage,
+    errorMessage: fontError ?? errorMessage,
     canExport: fontsReady,
     handleExport,
     backgroundCropDialogProps: {

@@ -10,9 +10,9 @@ import type {
   FancamTemplate,
 } from "@/components/fancam/fancamConfig";
 import { fancamTemplateSpec } from "@/components/fancam/fancamConfig";
+import { createFontLoader } from "@/lib/fontResource";
 
 const imageResourceCache = new Map<string, Promise<HTMLImageElement>>();
-let fancamFontsLoadPromise: Promise<void> | null = null;
 
 const templateAssetByValue: Record<FancamTemplate, string> = {
   mbc: mbcFrontUrl,
@@ -88,20 +88,21 @@ export async function loadFancamFrameImages(
   return { background, effect, character, template };
 }
 
-export function ensureFancamFontsLoaded() {
-  if (typeof document === "undefined" || !("fonts" in document)) {
-    return Promise.resolve();
-  }
+const loadGoRoundFonts = createFontLoader([
+  fancamTemplateSpec.fonts.chironMedium,
+  fancamTemplateSpec.fonts.chironBold,
+]);
+const loadHeiFont = createFontLoader([fancamTemplateSpec.fonts.chironHei]);
 
-  if (!fancamFontsLoadPromise) {
-    fancamFontsLoadPromise = Promise.all(
-      Object.values(fancamTemplateSpec.fonts).map((font) =>
-        document.fonts.load(font.load),
-      ),
-    ).then(() => undefined);
-  }
+// Each style loads only the fonts that its text layers use: the files are 12-16 MB each.
+const fontLoaderByTemplate: Record<FancamTemplate, () => Promise<void>> = {
+  mbc: loadGoRoundFonts,
+  sbs: loadHeiFont,
+  mcd: loadHeiFont,
+};
 
-  return fancamFontsLoadPromise;
+export function ensureFancamFontsLoaded(template: FancamTemplate) {
+  return fontLoaderByTemplate[template]();
 }
 
 export function clearFancamImageResource(src: string | null) {

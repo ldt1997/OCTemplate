@@ -9,6 +9,7 @@ import { seoPages } from "@/data/siteMetadata";
 
 export function FancamPage() {
   const {
+    fontsReady,
     isExporting,
     errorMessage,
     canExport,
@@ -34,6 +35,11 @@ export function FancamPage() {
             <FancamCanvas {...canvasProps} displaySize={displaySize} />
           )}
         </FancamViewport>
+        {!fontsReady && !errorMessage && (
+          <p role="status" className="absolute inset-x-0 top-0 z-20 bg-background/95 px-4 py-3 text-sm text-muted-foreground">
+            正在加载模板字体…
+          </p>
+        )}
       </EditorShell>
       <FancamBackgroundCropDialog {...backgroundCropDialogProps} />
     </>
