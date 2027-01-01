@@ -11,7 +11,7 @@ npm install
 npm run dev
 npm run build            # tsc -b && vite build，也是唯一的自动化检查
 npm run preview          # 预览构建结果
-npm run fonts:convert    # 把 src/assets 下的 .otf 转为 .woff2（完整字符集）
+npm run fonts:convert    # 把 src/assets 下的 .otf 转为 .woff2（完整字符集，去掉 hinting 和子程序以减小体积）
 ```
 
 - 项目没有测试和 lint。`tsconfig.app.json` 开启了 `noUnusedLocals` / `noUnusedParameters`，未使用的变量会让构建失败。
@@ -47,16 +47,16 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 | 模板 | 预览方式 | 导出尺寸 | 说明 |
 | --- | --- | --- | --- |
 | `ake2` | canvas | 3000×2250 | **新模板以它为参考** |
-| `fancam` | canvas | 1920×1080 | 有 3 种样式，各用不同的前景图和字体 |
+| `fancam` | canvas | 1920×1080 | 有 3 种样式，各用不同的前景图和字体；只加载当前样式的字体，新增样式时要在 `fancamResources.ts` 登记 |
 | `br` | canvas | 1584×2448 | spec 为 792×1224，导出时放大 2 倍 |
-| `notmecore` | canvas | 跟随上传图片 | 预览最长边限制 1800；像素滤镜有移动端 fallback |
+| `notmecore` | canvas | 跟随上传图片 | 预览最长边限制 1800；像素滤镜有移动端 fallback，只缓存最近一次结果 |
 | `akRecruit`、`luoxiaohei` | **DOM** | 1920×1080、1080×1920 | 旧实现，不要参考 |
 
 `akRecruit` 和 `luoxiaohei` 的 `Preview.tsx`（DOM）与 `Poster.ts`（canvas）是两套独立绘制代码，改视觉时两边都要改。
 
 ### 公共工具
 
-新模板直接使用下面这些工具，不要再复制一份。目前只有 `ake2` 在用，其他模板仍是各自的实现，没有用户要求时不要迁移。
+新模板直接使用下面这些工具，不要再复制一份。目前只有 `ake2` 完整使用，`fancam` 只用了 `createFontLoader`，其他模板仍是各自的实现，没有用户要求时不要迁移。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -103,7 +103,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 除模板模块本身，还要改这两处：
 
 - `src/data/siteMetadata.ts`：在 `seoPages` 中添加条目，路径全小写，也只在这里写。这个文件会被 `vite.config.ts` 引入，只能放纯数据，不要引入图片或使用 `@/` 别名。
-- `src/data/templateList.ts`：用相同的 key 添加首页卡片和页面的 `import()`，顺序即展示顺序；预览图为 `src/assets/<t>/preview.webp`，按 16:9 裁切显示。
+- `src/data/templateList.ts`：用相同的 key 添加首页卡片和页面的 `import()`，顺序即展示顺序；预览图为 `src/assets/<t>/preview.webp`，宽 1280，按 16:9 裁切显示。
 
 两边的 key 不一致时构建会失败。路由由 `src/app/routes.tsx` 根据列表生成，`sitemap.xml` 由 `vite.config.ts` 在构建时生成，都不用手改。
 
