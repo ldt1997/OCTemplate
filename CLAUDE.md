@@ -103,7 +103,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 除模板模块本身，还要改这两处：
 
 - `src/data/siteMetadata.ts`：在 `seoPages` 中添加条目，路径全小写，也只在这里写。这个文件会被 `vite.config.ts` 引入，只能放纯数据，不要引入图片或使用 `@/` 别名。
-- `src/data/templateList.ts`：用相同的 key 添加首页卡片和页面的 `import()`，顺序即展示顺序；预览图为 `src/assets/<t>/preview.webp`，宽 1280，按 16:9 裁切显示。
+- `src/data/templateList.ts`：用相同的 key 添加首页卡片和页面的 `import()`，顺序即展示顺序；预览图为 `src/assets/<t>/preview.webp`，按 16:9 裁切显示。
 
 两边的 key 不一致时构建会失败。路由由 `src/app/routes.tsx` 根据列表生成，`sitemap.xml` 由 `vite.config.ts` 在构建时生成，都不用手改。
 
