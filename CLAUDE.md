@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-OCTemplate 是纯前端的图片模板生成网站（React 19 + Vite + TypeScript + Tailwind 3 + shadcn/ui），线上地址 https://octemplate.top 。用户选模板、上传图片、调参数、实时预览，最后导出 PNG。没有后端，图片全部在浏览器内处理。界面文案和文档使用中文；新写或修改的代码注释、commit 信息使用英文，已有的中文注释不必专门翻译。
+OCTemplate 是纯前端的图片模板生成网站（React 19 + Vite + TypeScript + Tailwind 3 + shadcn/ui），线上地址 https://octemplate.top 。用户选模板、上传图片、调参数、实时预览，最后导出 PNG。没有后端，图片全部在浏览器内处理。界面文案和文档使用中文，`README.md` 使用英文；新写或修改的代码注释、commit 信息使用英文，已有的中文注释不必专门翻译。
 
 ## 命令
 
