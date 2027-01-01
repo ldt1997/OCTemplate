@@ -1,11 +1,12 @@
 import "@/styles/ake2-fonts.css";
 import { SlidersHorizontal } from "lucide-react";
-import { Ake2BackgroundCropDialog } from "@/components/ake2/ake2BackgroundCropDialog";
 import { Ake2Canvas } from "@/components/ake2/ake2Canvas";
+import { ake2TemplateSpec } from "@/components/ake2/ake2Config";
 import { Ake2Toolbar } from "@/components/ake2/ake2Toolbar";
 import { Ake2Viewport } from "@/components/ake2/ake2Viewport";
 import { useAke2Editor } from "@/components/ake2/useAke2Editor";
 import { AppLayout } from "@/components/layout/appLayout";
+import { ImageCropDialog } from "@/components/shared/imageCropDialog";
 import { SeoMeta } from "@/components/seo/SeoMeta";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -14,7 +15,7 @@ import { createWebApplicationJsonLd, seoPages } from "@/data/siteMetadata";
 
 export function Ake2Page() {
   const {
-    form, resources, resourcesReady, resourceError, setResourceError, fontError, fontsReady,
+    form, resources, resourcesReady, resourceError, drawError, setDrawError, fontError, fontsReady,
     canExport, isExporting, exportError, handleExport, onImagePositionChange, toolbarProps, backgroundCropDialogProps,
   } = useAke2Editor();
 
@@ -40,16 +41,17 @@ export function Ake2Page() {
               <>
                 {resourceError || fontError ? (
                   <p role="alert" className="p-6 text-sm text-destructive">{resourceError || fontError}</p>
-                ) : resources && resourcesReady && fontsReady ? (
+                ) : resources && fontsReady ? (
                   <Ake2Canvas
-                    displayWidth={displayWidth} form={form} resources={resources}
-                    onError={setResourceError} onImagePositionChange={onImagePositionChange}
+                    displayWidth={displayWidth} form={form} resources={resources} resourcesReady={resourcesReady}
+                    onDrawResult={setDrawError} onImagePositionChange={onImagePositionChange}
                   />
                 ) : (
                   <div role="status" className="flex aspect-[4/3] items-center justify-center text-sm text-muted-foreground">
                     {fontsReady ? "正在加载海报图片…" : "正在加载模板字体…"}
                   </div>
                 )}
+                {drawError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{drawError}</p>}
                 {exportError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{exportError}</p>}
               </>
             )}
@@ -72,7 +74,12 @@ export function Ake2Page() {
           </div>
         </section>
       </div>
-      <Ake2BackgroundCropDialog {...backgroundCropDialogProps} />
+      <ImageCropDialog
+        title="裁剪背景图片"
+        aspect={ake2TemplateSpec.canvasWidth / ake2TemplateSpec.canvasHeight}
+        aspectLabel="4:3"
+        {...backgroundCropDialogProps}
+      />
     </AppLayout>
   );
 }

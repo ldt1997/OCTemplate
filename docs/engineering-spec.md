@@ -28,7 +28,8 @@ src/
     template/           首页模板卡片等模板入口组件
     ui/                 shadcn/ui 基础组件
   data/                 模板列表等静态数据
-  lib/                  通用工具函数
+  hooks/                跨模板共用的 hook，如图片上传
+  lib/                  通用工具函数，如图片、字体和导出
   pages/                路由页面
   styles/               全局样式和字体声明
   types/                通用类型定义
@@ -67,8 +68,7 @@ src/components/<template>/<template>Layout.ts
 `use<Template>Editor.ts`
 
 - 管理表单状态。
-- 处理图片上传。
-- 处理 Object URL 生命周期。
+- 用 `useImageUpload` 处理图片上传和 Object URL 生命周期。
 - 处理字体预加载、图片尺寸读取等异步副作用。
 - 暴露导出状态和导出 handler。
 
@@ -107,17 +107,15 @@ src/components/<template>/<template>Layout.ts
 
 `<template>Resources.ts`
 
-- 加载字体和图片。
-- 缓存资源 Promise。
-- 读取图片尺寸。
-- 回收 Object URL 相关缓存。
+- 列出模板的静态素材，并一次取齐一帧所需的图片。
+- 图片和字体的加载与缓存使用 `src/lib/imageResource.ts` 和 `src/lib/fontResource.ts`。
 
 `<template>Poster.ts`
 
 - 创建导出 canvas。
 - 等待字体和资源加载。
 - 调用共享 renderer 绘制最终图片。
-- 使用 `canvas.toBlob()` 导出。
+- 使用 `canvasToPngBlob()` 导出。
 
 `<template>Toolbar.tsx`
 

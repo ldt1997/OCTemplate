@@ -25,7 +25,8 @@ npm run fonts:convert    # 把 src/assets 下的 .otf 转为 .woff2（完整字�
 - `src/pages/<t>Page.tsx`：只做编排（Header 导出按钮、桌面侧栏、移动端 Drawer、SEO），并引入该模板的字体 CSS。
 - `src/components/<t>/`：模板的全部逻辑。
 - `src/assets/<t>/`：模板图片。字体统一放在 `src/assets/fonts/<family>/`，供多个模板共用。
-- `src/components/shared/`：跨模板共用的组件，如 `ColorInput`（手输颜色时只提交完整的六位色值）和 `ErrorBoundary`。
+- `src/components/shared/`：跨模板共用的组件，如 `ColorInput`（手输颜色时只提交完整的六位色值）、`ImageUploadField`、`SliderField`、`ImageCropDialog` 和 `ErrorBoundary`。
+- `src/hooks/useImageUpload.ts`、`src/lib/`：跨模板共用的上传、图片、字体和导出工具，见下文“公共工具”。
 - `src/styles/<t>-fonts.css`：`@font-face` 声明。字体族名带模板前缀（如 `Ake2 Geom`），避免和其他模板冲突。
 
 模块内的数据流（以 `ake2` 为例）：
@@ -52,18 +53,33 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 
 `akRecruit` 和 `luoxiaohei` 的 `Preview.tsx`（DOM）与 `Poster.ts`（canvas）是两套独立绘制代码，改视觉时两边都要改。
 
+### 公共工具
+
+新模板直接使用下面这些工具，不要再复制一份。目前只有 `ake2` 在用，其他模板仍是各自的实现，没有用户要求时不要迁移。
+
+| 文件 | 用途 |
+| --- | --- |
+| `src/hooks/useImageUpload.ts` | 管理一张上传图：校验、竞态、加载状态、Object URL 释放。传 `onLoad` 则读取后直接使用；不传则先存为 `draft`，调用 `confirmDraft()` 后才替换旧图（用于裁剪） |
+| `src/lib/imageFile.ts` | 校验图片类型和大小，并从 spec 的规则生成提示文案 |
+| `src/lib/imageResource.ts` | `loadImage`（带缓存，失败可重试）、`loadSvgImage`（指定宽高）、`releaseObjectUrl` |
+| `src/lib/fontResource.ts` | `createFontLoader`：单例加载字体，并检查结果非空 |
+| `src/lib/exportImage.ts` | `canvasToPngBlob`、`downloadBlob` |
+
+不抽取通用编辑器 hook、通用 renderer 或配置驱动表单；这些由各模板自己实现。
+
 ### ake2 中值得沿用的做法
 
-- **先加载，再同步绘制**（所有 canvas 模板都要遵守，在绘制中途 `await` 会让新旧画面叠加）：`loadAke2Resources(form)` 一次取齐图片，renderer 不做异步操作。只有会换图的字段变化才重新加载，文字、颜色和位置变化只重绘。`selectionKey` 用来判断已加载的资源是否对应当前表单，不匹配时禁止导出。
-- **上传竞态**：每类上传有自己的版本号 ref，旧任务完成后发现版本过期就释放 URL 并退出。
-- **Object URL**：统一登记在 `ownedUrls`，替换、移除、取消裁剪和卸载时通过 `disposeAke2ObjectUrl` 释放，同时清掉图片缓存。
-- **字体**：单例 Promise 加载，并检查 `document.fonts.load()` 返回的结果非空；字体名写错时它不会抛错。字体就绪前不预览、不导出。
-- **上传大小**：提示文案从 spec 的 `maxBytes` 计算，不要手写数字。
+- **先加载，再同步绘制**（所有 canvas 模板都要遵守，在绘制中途 `await` 会让新旧画面叠加）：`loadAke2Resources(sources)` 一次取齐图片，renderer 不做异步操作。会换图的字段只列在 `getAke2ImageSources(form)` 里，`selectionKey` 由它生成：key 变化才重新加载，文字、颜色和位置变化只重绘；key 与已加载的资源不匹配时禁止导出，画布保留上一帧。
+- **上传竞态**：`useImageUpload` 用版本号判断旧任务，过期就释放 URL 并退出。每张上传图各用一个 hook 实例。
+- **Object URL**：由 `useImageUpload` 持有，替换、移除、取消裁剪和卸载时释放，同时清掉图片缓存。模板移除图片时要调用 `remove()`，并清空自己表单里的字段。
+- **字体**：spec 的 `fonts` 只写字体名和字重，字号写在图层里；绘制用 `getAke2Font`，预加载用 `createFontLoader`。`document.fonts.load()` 在字体名写错时不会抛错，所以要检查结果非空，且不能带后备字体。字体就绪前不预览、不导出。
+- **图层尺寸**：在 spec 写明宽高，不依赖素材的自然尺寸。
+- **上传大小**：提示文案由 `describeImageRule` 从 spec 生成，不要手写数字。
 
 ### Canvas 易错点
 
 - `shadowBlur` / `shadowOffset` 不受 `context.scale()` 影响，需手动乘以像素比例（见 `ake2Renderer.ts` 的 `withShadow`），否则预览和导出的阴影不一致。
-- 宽高为 `100%` 的 SVG 直接解码会得到浏览器默认尺寸，绘制前要写入明确的宽高（见 `ake2Resources.ts` 的 `loadProfessionLogo`）。
+- 宽高为 `100%` 的 SVG 直接解码会得到浏览器默认尺寸，绘制前要写入明确的宽高（用 `loadSvgImage`）。
 - 移动端的 `context.filter` 不可靠，用到滤镜时参考 `notmecoreImageDraw.ts` 的像素级 fallback。
 - 桌面和移动端 Toolbar 可能同时挂载，表单控件的 id 要带上 `variant`。
 
@@ -78,7 +94,7 @@ useAke2Editor（表单状态、上传、资源加载、导出）
 
 需要先问用户的情况：
 
-- 新模板会重复现有模板的通用代码（上传、裁剪弹窗、资源缓存等）时，问清是复制一份还是抽成公共工具。不要自行抽象，也不要顺手迁移旧模板。
+- 新模板需要的通用代码不在“公共工具”里、又会和现有模板重复时，问清是复制一份还是抽成公共工具。不要自行抽象，也不要顺手迁移旧模板。
 - 需要新增字体时，先看 `src/assets/fonts/` 里有没有能用的。中文字体单个可达 4–16 MB，且加载完才能预览，新增大字体前要征得同意。
 
 ### 接入点

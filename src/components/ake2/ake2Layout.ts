@@ -25,8 +25,27 @@ export function getAke2Profession(form: Ake2FormState) {
   return { profession, branch };
 }
 
-export function getAke2SelectionKey(form: Ake2FormState) {
-  return JSON.stringify([form.profession, form.branch, form.image?.url ?? null, form.collabLogo?.url ?? null, form.backgroundImage?.url ?? null]);
+/** The only list of form-dependent images. Loading, the selection key and reloads all derive from it. */
+export function getAke2ImageSources(form: Ake2FormState) {
+  const { profession, branch } = getAke2Profession(form);
+  return {
+    profession: profession.logo,
+    branch: branch.logo,
+    character: form.image?.url ?? null,
+    collabLogo: form.collabLogo?.url ?? null,
+    customBackground: form.backgroundImage?.url ?? null,
+  };
+}
+
+export type Ake2ImageSources = ReturnType<typeof getAke2ImageSources>;
+
+export function getAke2SelectionKey(sources: Ake2ImageSources) {
+  return JSON.stringify(sources);
+}
+
+export function getAke2Font(name: keyof typeof ake2TemplateSpec.fonts, size: number) {
+  const { family, weight } = ake2TemplateSpec.fonts[name];
+  return `${weight} ${size}px "${family}", "${ake2TemplateSpec.fallbackFontFamily}"`;
 }
 
 export function formatAke2English(value: string) {
