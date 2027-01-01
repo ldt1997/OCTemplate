@@ -8,8 +8,8 @@ import starUrl from "@/assets/ake2/star.svg";
 import attentionUrl from "@/assets/ake2/attention-icon.webp";
 import arrowUrl from "@/assets/ake2/arrow.svg";
 import rightDecorationUrl from "@/assets/ake2/right-deco.webp";
-import { ake2TemplateSpec, type Ake2FormState } from "./ake2Config";
-import { getAke2Profession, getAke2SelectionKey } from "./ake2Layout";
+import { ake2TemplateSpec } from "./ake2Config";
+import { getAke2SelectionKey, type Ake2ImageSources } from "./ake2Layout";
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
 let fontsPromise: Promise<void> | null = null;
@@ -69,8 +69,9 @@ export function disposeAke2ObjectUrl(url: string) {
 export function ensureAke2FontsLoaded(): Promise<void> {
   if (!fontsPromise) {
     fontsPromise = Promise.all(
-      Object.values(ake2TemplateSpec.fonts).map(async (definition) => {
-        const faces = await document.fonts.load(definition);
+      Object.values(ake2TemplateSpec.fonts).map(async ({ family, weight }) => {
+        // Check the family on its own: a loaded fallback would hide a misspelled name.
+        const faces = await document.fonts.load(`${weight} 16px "${family}"`);
         if (!faces.length) throw new Error("模板字体未能加载，请刷新页面重试。");
       }),
     ).then(() => undefined).catch((error: unknown) => {
@@ -111,16 +112,17 @@ export type Ake2Resources = StaticResources & {
   customBackground: HTMLImageElement | null;
 };
 
-export async function loadAke2Resources(form: Ake2FormState): Promise<Ake2Resources> {
-  const { profession, branch } = getAke2Profession(form);
-  const [images, professionImage, branchImage, character, collabLogo, customBackground] = await Promise.all([
-    loadStaticResources(), loadProfessionLogo(profession.logo), loadAke2Image(branch.logo),
-    form.image ? loadAke2Image(form.image.url) : Promise.resolve(null),
-    form.collabLogo ? loadAke2Image(form.collabLogo.url) : Promise.resolve(null),
-    form.backgroundImage ? loadAke2Image(form.backgroundImage.url) : Promise.resolve(null),
+export async function loadAke2Resources(sources: Ake2ImageSources): Promise<Ake2Resources> {
+  const [images, profession, branch, character, collabLogo, customBackground] = await Promise.all([
+    loadStaticResources(),
+    loadProfessionLogo(sources.profession),
+    loadAke2Image(sources.branch),
+    sources.character ? loadAke2Image(sources.character) : null,
+    sources.collabLogo ? loadAke2Image(sources.collabLogo) : null,
+    sources.customBackground ? loadAke2Image(sources.customBackground) : null,
   ]);
   return {
-    ...images, selectionKey: getAke2SelectionKey(form),
-    profession: professionImage, branch: branchImage, character, collabLogo, customBackground,
+    ...images, selectionKey: getAke2SelectionKey(sources),
+    profession, branch, character, collabLogo, customBackground,
   };
 }

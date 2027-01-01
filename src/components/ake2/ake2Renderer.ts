@@ -1,5 +1,5 @@
 import { ake2TemplateSpec, type Ake2FormState } from "./ake2Config";
-import { formatAke2English, getAke2ImageLayout, getAke2Profession, getAke2TextBaseline, type Ake2Point, type Ake2Rect } from "./ake2Layout";
+import { formatAke2English, getAke2Font, getAke2ImageLayout, getAke2Profession, getAke2TextBaseline, type Ake2Point, type Ake2Rect } from "./ake2Layout";
 import type { Ake2Resources } from "./ake2Resources";
 
 const tintedImages = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>();
@@ -25,10 +25,6 @@ function tintImage(image: HTMLImageElement, color: string) {
   if (colors.size >= 2) colors.delete(colors.keys().next().value!);
   colors.set(color, canvas);
   return canvas;
-}
-
-function font(size: number, weight: number, family: string) {
-  return `${weight} ${size}px "${family}", "Ake2 Noto Sans SC"`;
 }
 
 type TextStyle = Ake2Point & { fontSize: number; lineHeight: number };
@@ -65,8 +61,8 @@ function fillRect(context: CanvasRenderingContext2D, rect: Ake2Rect, color: stri
   context.fillRect(rect.x, rect.y, rect.width, rect.height);
 }
 
-function drawImage(context: CanvasRenderingContext2D, image: HTMLImageElement, point: Ake2Point) {
-  context.drawImage(image, point.x, point.y);
+function drawImage(context: CanvasRenderingContext2D, image: CanvasImageSource, rect: Ake2Rect) {
+  context.drawImage(image, rect.x, rect.y, rect.width, rect.height);
 }
 
 function withShadow(
@@ -106,8 +102,7 @@ export function drawAke2Frame(
     context.imageSmoothingQuality = "high";
     context.drawImage(resources.background, 0, 0, canvasWidth, canvasHeight);
 
-    const banner = spec.banner;
-    context.drawImage(tintImage(resources.banner, color), banner.x, banner.y, banner.width, banner.height);
+    drawImage(context, tintImage(resources.banner, color), spec.banner);
     drawImage(context, resources.bannerEffect, spec.bannerEffect);
     if (form.backgroundImage && resources.customBackground) {
       const { crop } = form.backgroundImage;
@@ -118,23 +113,23 @@ export function drawAke2Frame(
     if (form.collabLogo && resources.collabLogo) {
       const logo = spec.collabLogo;
       const height = logo.height * form.logoScale;
-      const y = spec.logo.y + (resources.logo.naturalHeight - height) / 2;
+      const y = spec.logo.y + (spec.logo.height - height) / 2;
       context.drawImage(resources.collabLogo, logo.x, y,
         height * form.collabLogo.width / form.collabLogo.height, height);
     }
     drawImage(context, resources.collabBackground, spec.collabBackground);
-    const collabFont = font(spec.collabText.fontSize, 400, "Ake2 Noto Sans SC");
+    const collabFont = getAke2Font("chineseRegular", spec.collabText.fontSize);
     const prefixWidth = drawText(context, "限定联动活动", spec.collabText, collabFont, spec.white, 0, "glyph");
     drawText(context, "新增干员", { ...spec.collabText, x: spec.collabText.x + prefixWidth }, collabFont, color, 0, "glyph");
 
     const englishName = form.enName.toUpperCase();
     withShadow(context, spec.largeName.shadow, () => {
-      drawText(context, englishName, spec.largeName, font(spec.largeName.fontSize, 700, "Ake2 Geom"), spec.largeName.color);
+      drawText(context, englishName, spec.largeName, getAke2Font("englishBold", spec.largeName.fontSize), spec.largeName.color);
     });
     drawImage(context, resources.smallNameBackground, spec.smallNameBackground);
-    drawText(context, englishName, spec.smallName, font(spec.smallName.fontSize, 400, "Ake2 Geom"), color, spec.smallName.letterSpacing);
+    drawText(context, englishName, spec.smallName, getAke2Font("englishRegular", spec.smallName.fontSize), color, spec.smallName.letterSpacing);
     withShadow(context, spec.name.shadow, () => {
-      drawText(context, form.name, spec.name, ake2TemplateSpec.fonts.chineseName, spec.white);
+      drawText(context, form.name, spec.name, getAke2Font("chineseName", spec.name.fontSize), spec.white);
     });
 
     const star = spec.stars;
@@ -147,20 +142,18 @@ export function drawAke2Frame(
 
     fillRect(context, spec.professionBackground, spec.professionBackground.color);
     fillRect(context, spec.professionAccent, color);
-    const attention = spec.attention;
-    context.drawImage(resources.attention, attention.x, attention.y, attention.width, attention.height);
-    const professionLogo = spec.professionLogo;
-    context.drawImage(resources.profession, professionLogo.x, professionLogo.y, professionLogo.width, professionLogo.height);
+    drawImage(context, resources.attention, spec.attention);
+    drawImage(context, resources.profession, spec.professionLogo);
     const branchLogo = spec.branchLogo;
     context.drawImage(resources.branch, branchLogo.x, branchLogo.y,
       branchLogo.height * resources.branch.naturalWidth / resources.branch.naturalHeight, branchLogo.height);
-    drawText(context, profession.label, spec.professionLabel, font(spec.professionLabel.fontSize, 700, "Ake2 Noto Sans SC"), spec.white);
+    drawText(context, profession.label, spec.professionLabel, getAke2Font("chineseBold", spec.professionLabel.fontSize), spec.white);
     const arrow = spec.arrow;
     context.drawImage(tintImage(resources.arrow, color), arrow.x, arrow.y,
       arrow.height * resources.arrow.naturalWidth / resources.arrow.naturalHeight, arrow.height);
 
     const badge = spec.branchLabel;
-    const badgeFont = font(badge.fontSize, 500, "Ake2 Noto Sans SC");
+    const badgeFont = getAke2Font("chineseMedium", badge.fontSize);
     context.font = badgeFont;
     fillRect(context, {
       x: badge.x - badge.paddingX, y: badge.y - badge.paddingY,
@@ -170,7 +163,7 @@ export function drawAke2Frame(
     drawText(context, branch.label, badge, badgeFont, spec.white, 0, "glyph");
 
     const english = spec.professionEnglish;
-    const englishFont = font(english.fontSize, 400, "Ake2 Novecento Wide");
+    const englishFont = getAke2Font("professionEnglish", english.fontSize);
     const professionWidth = drawText(context, formatAke2English(profession.value), english, englishFont, english.color);
     const arrowX = english.x + professionWidth + english.gap;
     context.drawImage(tintImage(resources.arrow, english.color), arrowX,
@@ -181,16 +174,16 @@ export function drawAke2Frame(
 
     fillRect(context, spec.rightAccent, color);
     drawImage(context, resources.rightDecoration, spec.rightDecoration);
-    drawText(context, form.watermark, spec.watermark, font(spec.watermark.fontSize, 500, "Ake2 Akt"), spec.auxiliaryColor);
+    drawText(context, form.watermark, spec.watermark, getAke2Font("auxiliaryMedium", spec.watermark.fontSize), spec.auxiliaryColor);
     // 保留手动换行，不自动换行、缩小或截断长文本；画布边界自然裁切。
     form.description.split(/\r?\n/).forEach((line, index) => {
       drawText(context, line, { ...spec.description, y: spec.description.y + index * spec.description.lineHeight },
-        font(spec.description.fontSize, 500, "Ake2 Akt"), spec.auxiliaryColor);
+        getAke2Font("auxiliaryMedium", spec.description.fontSize), spec.auxiliaryColor);
     });
 
     const character = getAke2ImageLayout(form);
     if (character && resources.character) {
-      context.drawImage(resources.character, character.x, character.y, character.width, character.height);
+      drawImage(context, resources.character, character);
     }
   } finally {
     context.restore();

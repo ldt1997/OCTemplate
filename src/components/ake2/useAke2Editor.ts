@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ake2TemplateSpec, initialAke2FormState, type Ake2FormState, type Ake2Background } from "./ake2Config";
 import { ake2Professions } from "./ake2Professions";
-import { getAke2SelectionKey, type Ake2Point } from "./ake2Layout";
+import { getAke2ImageSources, getAke2SelectionKey, type Ake2Point } from "./ake2Layout";
 import { exportAke2Image } from "./ake2Poster";
 import {
   disposeAke2ObjectUrl, ensureAke2FontsLoaded, loadAke2Image,
@@ -59,19 +59,22 @@ export function useAke2Editor() {
     };
   }, []);
 
+  const imageSources = getAke2ImageSources(form);
+  const selectionKey = getAke2SelectionKey(imageSources);
+
   useEffect(() => {
     let active = true;
     setResourceError(null);
-    void loadAke2Resources(form).then((loaded) => {
+    void loadAke2Resources(imageSources).then((loaded) => {
       if (active) setResources(loaded);
     }).catch(() => {
       if (active) setResourceError("海报图片加载失败，请重新选择图片、职业或刷新页面重试。");
     });
     return () => { active = false; };
-    // 文本、颜色与位置变化只重绘，不重新加载资源。
-  }, [form.profession, form.branch, form.image, form.collabLogo?.url, form.backgroundImage?.url]);
+    // selectionKey covers every field that changes an image; other edits only redraw.
+  }, [selectionKey]);
 
-  const resourcesReady = resources?.selectionKey === getAke2SelectionKey(form);
+  const resourcesReady = resources?.selectionKey === selectionKey;
   const canExport = resourcesReady && fontsReady && !resourceError && !isImageLoading && !isLogoLoading && !isBackgroundLoading && !backgroundDraft && !isExporting;
 
   const handleExport = async () => {
